@@ -9,211 +9,894 @@
 <title>Cheeku Money Manager</title>
 
 <style>
-:root {
-  --bg:#f3f6fc;
-  --card:#fff;
-  --ink:#172033;
-  --muted:#7b8498;
-  --line:#e7ebf2;
-  --green:#159875;
-  --blue:#4169d8;
-  --red:#d34f60;
-  --gold:#c18a29;
-  --navy:#142139;
-  --shadow:0 8px 28px #17203312;
+:root{
+--bg:#f3f6fc;--card:#fff;--ink:#172033;--muted:#7b8498;
+--line:#e7ebf2;--green:#159875;--blue:#4169d8;
+--red:#d34f60;--gold:#c18a29;--navy:#142139;
+--shadow:0 8px 28px #17203312
 }
-* { box-sizing:border-box }
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--ink);
-  font:15px system-ui,sans-serif;
-}
-button,input,select { font:inherit }
-button { cursor:pointer }
-.app { max-width:1000px;margin:auto;padding-bottom:90px }
-header {
-  background:var(--navy);
-  color:white;
-  padding:24px 20px;
-  border-radius:0 0 25px 25px;
-}
-.brand { font-weight:900;font-size:21px }
-.brand span { color:#70e0b9 }
-.header-sub { color:#bac6d8;font-size:12px;margin-top:5px }
-h1 { font-size:24px;margin:20px 0 4px }
-main { padding:17px }
-.view { display:none }
-.view.active { display:block;animation:appear .28s ease }
-@keyframes appear {
-  from { opacity:0;transform:translateY(8px) }
-  to { opacity:1;transform:translateY(0) }
-}
-.card {
-  background:var(--card);
-  border:1px solid var(--line);
-  border-radius:18px;
-  padding:16px;
-  margin-bottom:13px;
-  box-shadow:var(--shadow);
-}
-.grid { display:grid;grid-template-columns:1fr 1fr;gap:10px }
-.metric { font-size:23px;font-weight:850;margin-top:5px }
-.label { color:var(--muted);font-size:12px }
-.section-title { font-size:20px;font-weight:850;margin:5px 0 }
-.sub { color:var(--muted);font-size:13px;margin:0 0 16px }
-input,select {
-  width:100%;
-  padding:12px;
-  border:1px solid #dfe4ed;
-  border-radius:11px;
-  background:white;
-  color:var(--ink);
-}
-.field { margin:12px 0 }
-.field label {
-  display:block;
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:6px;
-}
-.btn {
-  background:var(--green);
-  color:white;
-  border:0;
-  padding:12px 16px;
-  border-radius:11px;
-  font-weight:750;
-}
-.btn.secondary { background:#edf1f7;color:#29364e }
-.btn.danger { background:#fff0f1;color:var(--red) }
-.btn.full { width:100%;margin-top:8px }
-.row {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-}
-.progress {
-  height:9px;
-  background:#edf0f5;
-  border-radius:20px;
-  overflow:hidden;
-  margin:10px 0;
-}
-.progress i {
-  display:block;
-  height:100%;
-  background:var(--green);
-  border-radius:20px;
-  transition:width .5s ease;
-}
-.item {
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
-.item:last-child { border:0 }
-.small { font-size:12px;color:var(--muted) }
-.green { color:var(--green) }
-.red { color:var(--red) }
-.blue { color:var(--blue) }
-.gold { color:var(--gold) }
-.nav {
-  position:fixed;
-  bottom:0;
-  left:0;
-  right:0;
-  background:#ffffffed;
-  backdrop-filter:blur(12px);
-  border-top:1px solid var(--line);
-  display:flex;
-  justify-content:center;
-  z-index:5;
-  padding:8px;
-}
-.nav-inner {
-  display:flex;
-  width:min(100%,700px);
-  justify-content:space-around;
-}
-.nav button {
-  border:0;
-  background:transparent;
-  color:var(--muted);
-  padding:8px;
-  font-size:11px;
-  border-radius:12px;
-}
-.nav button.active {
-  color:var(--green);
-  background:#e7f6f0;
-  font-weight:800;
-}
-.nav span { display:block;font-size:19px }
-.check-row {
-  display:flex;
-  align-items:center;
-  gap:10px;
-  padding:12px 0;
-  border-bottom:1px solid var(--line);
-}
-.check-row input { width:20px;height:20px }
-.notice {
-  padding:13px;
-  background:#f0f7ff;
-  color:#435d89;
-  border-radius:12px;
-  font-size:13px;
-  margin-top:12px;
-}
-.tip {
-  background:#fff8e8;
-  border:1px solid #f3e4bc;
-  color:#85601c;
-  padding:14px;
-  border-radius:14px;
-  margin-top:12px;
-}
-.pin-screen {
-  position:fixed;
-  inset:0;
-  background:linear-gradient(145deg,#101827,#233957);
-  color:white;
-  z-index:100;
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  padding:20px;
-}
-.pin-box { width:min(100%,350px);text-align:center }
-.pin-dots {
-  display:flex;
-  justify-content:center;
-  gap:14px;
-  margin:25px 0;
-}
-.pin-dot {
-  width:14px;height:14px;
-  border:2px solid #8d9bb1;
-  border-radius:50%;
-}
-.pin-dot.filled { background:#70e0b9;border-color:#70e0b9 }
-.pin-pad {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
-}
-.pin-pad button {
-  border:1px solid #ffffff20;
-  border-radius:14px;
-  background:#ffffff12;
-  color:white;
-  padding:16px;
-  font-size:21px;
-}
-@media(min-width:700px) {
-  main { padding:25px }
-  .grid { grid-template-columns:repeat(4,1fr) }
-}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.app{max-width:1000px;margin:auto;padding-bottom:95px}
+header{background:var(--navy);color:white;padding:22px 20px;border-radius:0 0 25px 25px}
+.brand{font-weight:900;font-size:21px}.brand span{color:#70e0b9}
+.header-sub{color:#bac6d8;font-size:12px;margin-top:5px}
+header h1{font-size:24px;margin:20px 0 4px}
+header p{color:#bac6d8;font-size:13px;margin:0}
+main{padding:17px}
+.view{display:none}
+.view.active{display:block;animation:appear .25s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:13px;box-shadow:var(--shadow)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.metric{font-size:23px;font-weight:850;margin-top:5px;overflow-wrap:anywhere}
+.label{color:var(--muted);font-size:12px}
+.section-title{font-size:20px;font-weight:850;margin:5px 0}
+.sub{color:var(--muted);font-size:13px;margin:0 0 16px}
+input,select{width:100%;padding:12px;border:1px solid #dfe4ed;border-radius:11px;background:white;color:var(--ink)}
+.field{margin:12px 0}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px}
+.btn{background:var(--green);color:white;border:0;padding:12px 16px;border-radius:11px;font-weight:750}
+.btn.secondary{background:#edf1f7;color:#29364e}
+.btn.danger{background:#fff0f1;color:var(--red)}
+.btn.full{width:100%;margin-top:8px}
+.btn:active,.nav button:active{transform:scale(.97)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.progress{height:9px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0}
+.progress i{display:block;height:100%;background:var(--green);border-radius:20px;transition:width .5s}
+.item{padding:12px 0;border-bottom:1px solid var(--line)}
+.item:last-child{border:0}
+.small{font-size:12px;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}.blue{color:var(--blue)}.gold{color:var(--gold)}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px}
+.nav-inner{display:flex;width:min(100%,700px);justify-content:space-around}
+.nav button{border:0;background:transparent;color:var(--muted);padding:8px 10px;font-size:11px;border-radius:12px}
+.nav button.active{color:var(--green);background:#e7f6f0;font-weight:800}
+.nav span{display:block;font-size:19px}
+.check-row{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.check-row input{width:20px;height:20px}
+.notice{padding:13px;background:#f0f7ff;color:#435d89;border-radius:12px;font-size:13px;margin-top:12px}
+.tip{background:#fff8e8;border:1px solid #f3e4bc;color:#85601c;padding:14px;border-radius:14px;margin-top:12px}
+.pocket{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.pocket:last-child{border:0}
+.hidden{display:none!important}
+.pin-screen{position:fixed;inset:0;background:linear-gradient(145deg,#101827,#233957);color:white;z-index:100;display:flex;align-items:center;justify-content:center;padding:20px}
+.pin-box{width:min(100%,350px);text-align:center}
+.pin-dots{display:flex;justify-content:center;gap:14px;margin:25px 0}
+.pin-dot{width:14px;height:14px;border:2px solid #8d9bb1;border-radius:50%}
+.pin-dot.filled{background:#70e0b9;border-color:#70e0b9}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.pin-pad button{border:1px solid #ffffff20;border-radius:14px;background:#ffffff12;color:white;padding:16px;font-size:21px}
+.pin-message{min-height:22px;color:#ffb6bd;font-size:13px;margin:8px}
+@media(min-width:700px){main{padding:25px}.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
+<body>
+
+<div id="pinScreen" class="pin-screen">
+ <div class="pin-box">
+  <div style="font-size:35px">🔐</div>
+  <h2 id="pinTitle">Welcome</h2>
+  <p id="pinSubtitle">Enter your 4-digit PIN</p>
+  <div class="pin-dots">
+   <i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i><i class="pin-dot"></i>
+  </div>
+  <div class="pin-message" id="pinMessage"></div>
+  <div class="pin-pad">
+   <button onclick="pinKey('1')">1</button><button onclick="pinKey('2')">2</button><button onclick="pinKey('3')">3</button>
+   <button onclick="pinKey('4')">4</button><button onclick="pinKey('5')">5</button><button onclick="pinKey('6')">6</button>
+   <button onclick="pinKey('7')">7</button><button onclick="pinKey('8')">8</button><button onclick="pinKey('9')">9</button>
+   <button onclick="pinKey('clear')">Clear</button><button onclick="pinKey('0')">0</button><button onclick="pinKey('back')">⌫</button>
+  </div>
+ </div>
+</div>
+
+<div class="app hidden" id="app">
+<header>
+ <div class="brand">CHEEKU <span>MONEY MANAGER</span></div>
+ <div class="header-sub">Your money. Your rules.</div>
+ <h1 id="greeting">Dashboard</h1>
+ <p id="cycleLabel">Salary cycle</p>
+</header>
+<main>
+
+<section class="view active" id="dashboard">
+ <div class="grid">
+  <div class="card"><div class="label">Monthly salary</div><div class="metric" id="dSalary">Rs. 0</div></div>
+  <div class="card"><div class="label">Available balance</div><div class="metric green" id="dAvailable">Rs. 0</div></div>
+  <div class="card"><div class="label">Savings fund</div><div class="metric blue" id="dSavings">Rs. 0</div></div>
+  <div class="card"><div class="label">Emergency fund</div><div class="metric gold" id="dEmergency">Rs. 0</div></div>
+ </div>
+ <div class="card">
+  <div class="row"><b>Salary cycle progress</b><span class="small" id="cycleDays"></span></div>
+  <div class="progress"><i id="cycleProgress" style="width:0%"></i></div>
+  <div class="small" id="cycleDates"></div>
+ </div>
+ <div class="card"><div class="section-title">Your spending pockets</div><div id="dashboardPockets"></div></div>
+ <div class="card">
+  <div class="section-title">Weekly money coach</div>
+  <p id="weeklyAdvice" class="sub">Complete your salary setup to get your weekly plan.</p>
+  <div class="tip" id="goldenTip">Small savings today create financial freedom tomorrow.</div>
+ </div>
+ <div class="notice">Don't forget to update today's transactions.</div>
+</section>
+
+<section class="view" id="setup">
+ <div class="section-title">Salary & Budget Setup</div>
+ <p class="sub">Enter your real amounts. Nothing will be assumed.</p>
+ <div class="card">
+  <div class="field"><label>Monthly salary (PKR)</label><input id="salaryInput" type="number" min="0" placeholder="Enter salary"></div>
+  <div class="field"><label>Salary date</label><input value="7th of every month" disabled></div>
+  <div class="check-row"><input type="checkbox" id="committeeOn" checked><label for="committeeOn">Monthly committee is active</label></div>
+  <div class="field"><label>Committee amount (PKR)</label><input id="committeeInput" type="number" min="0" placeholder="10000"></div>
+ </div>
+ <div class="card">
+  <div class="section-title">Monthly necessities</div>
+  <p class="sub">Add your actual monthly budgets. Mark each item paid when you pay it.</p>
+  <div id="needsList"></div>
+  <div class="field"><label>New necessity name</label><input id="newNeedName" placeholder="e.g. Tuition fees"></div>
+  <div class="field"><label>Monthly budget (PKR)</label><input id="newNeedAmount" type="number" min="0" placeholder="Enter amount"></div>
+  <button class="btn secondary full" onclick="addNeed()">+ Add necessity</button>
+ </div>
+ <div class="card">
+  <div class="section-title">Set money aside first</div>
+  <div class="field"><label>Monthly savings target (PKR)</label><input id="savingsTarget" type="number" min="0" placeholder="Enter amount"></div>
+  <div class="field"><label>Emergency fund contribution (PKR)</label><input id="emergencyTarget" type="number" min="0" placeholder="Enter amount"></div>
+  <button class="btn full" onclick="saveSetup()">Save salary & budget</button>
+ </div>
+</section>
+
+<section class="view" id="weekly">
+ <div class="section-title">Weekly Budget Coach</div>
+ <p class="sub">Review your spending every Monday. One review per week; editing it won't double-count spending.</p>
+ <div class="card">
+  <div class="section-title">This week's plan</div>
+  <div id="weeklyPlan"></div>
+  <div class="tip" id="weeklyTip">Your weekly plan will appear after setup.</div>
+ </div>
+ <div class="card">
+  <div class="section-title">Record actual spending</div>
+  <p class="small">Enter total spending since your previous review. Saving again for the same week replaces that review.</p>
+  <div class="field"><label>Petrol (PKR)</label><input id="spentPetrol" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Personal expenses (PKR)</label><input id="spentPersonal" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Weekend enjoyment (PKR)</label><input id="spentWeekend" type="number" min="0" placeholder="0"></div>
+  <div class="field"><label>Other spending (PKR)</label><input id="spentOther" type="number" min="0" placeholder="0"></div>
+  <button class="btn full" onclick="saveWeeklyReview()">Save weekly review</button>
+  <div id="weeklyResult" class="notice hidden"></div>
+ </div>
+ <div class="card"><div class="section-title">Review history</div><div id="weeklyHistory" class="small">No reviews yet.</div></div>
+</section>
+
+<section class="view" id="savings">
+ <div class="section-title">Savings & Emergency</div>
+ <div class="grid">
+  <div class="card"><div class="label">Savings balance</div><div class="metric blue" id="savingsBalance">Rs. 0</div></div>
+  <div class="card"><div class="label">Emergency balance</div><div class="metric gold" id="emergencyBalance">Rs. 0</div></div>
+ </div>
+ <div class="card">
+  <div class="section-title">Add to funds</div>
+  <div class="field"><label>Choose fund</label><select id="fundType"><option value="savings">Savings</option><option value="emergency">Emergency</option></select></div>
+  <div class="field"><label>Amount (PKR)</label><input id="fundAmount" type="number" min="1" placeholder="Enter amount"></div>
+  <button class="btn full" onclick="addToFund()">Add money</button>
+ </div>
+ <div class="card">
+  <div class="section-title">Emergency fund withdrawal</div>
+  <p class="small">Use only for petrol shortfalls or genuine unexpected needs.</p>
+  <div class="field"><label>Withdrawal amount (PKR)</label><input id="emergencyWithdraw" type="number" min="1" placeholder="Enter amount"></div>
+  <div class="field"><label>Reason</label><input id="withdrawReason" placeholder="Why do you need it?"></div>
+  <button class="btn danger full" onclick="withdrawEmergency()">Request withdrawal</button>
+ </div>
+ <div class="card">
+  <div class="section-title">Cycle-end actual savings</div>
+  <p class="small">Enter what you actually saved. This is added to your savings fund once per cycle.</p>
+  <div id="cycleSavingsInputs"></div>
+  <button class="btn full" onclick="finalizeSavings()">Save cycle savings</button>
+ </div>
+ <div class="card"><div class="section-title">Savings history</div><div id="savingsHistory" class="small">No savings history yet.</div></div>
+</section>
+
+<section class="view" id="settings">
+ <div class="section-title">Settings</div>
+ <div class="card">
+  <div class="section-title">Security</div>
+  <button class="btn secondary full" onclick="changePin()">Change PIN</button>
+  <button class="btn danger full" onclick="manualLock()">Lock app now</button>
+  <p class="small">Your PIN is stored on this device. It is an access lock, not full encryption.</p>
+ </div>
+ <div class="card">
+  <div class="section-title">Reminder</div>
+  <p class="small">A reminder appears when you open the app. Background reminders while the app is closed are not guaranteed.</p>
+  <button class="btn secondary full" onclick="testReminder()">Show reminder</button>
+ </div>
+ <div class="card">
+  <div class="section-title">App information</div>
+  <p class="small">Cheeku Money Manager · Free personal budgeting app.</p>
+  <button class="btn danger full" onclick="resetApp()">Reset all app data</button>
+ </div>
+</section>
+</main>
+</div>
+
+<nav class="nav hidden" id="bottomNav">
+ <div class="nav-inner">
+  <button class="active" onclick="showView('dashboard',this)"><span>🏠</span>Home</button>
+  <button onclick="showView('setup',this)"><span>💰</span>Setup</button>
+  <button onclick="showView('weekly',this)"><span>📊</span>Weekly</button>
+  <button onclick="showView('savings',this)"><span>🏦</span>Savings</button>
+  <button onclick="showView('settings',this)"><span>⚙️</span>Settings</button>
+ </div>
+</nav>
+
+<script>
+  const KEY = 'cheekuMoneyManager_v3';
+const PIN_KEY = 'cheeku_pin_hash_v1';
+const FAIL_KEY = 'cheeku_pin_failures_v1';
+const LOCK_KEY = 'cheeku_pin_lock_until_v1';
+
+const defaults = {
+  salary:0, committee:10000, committeeOn:true, salaryDay:7,
+  needs:[], savingsTarget:0, emergencyTarget:0,
+  funds:{savings:0,emergency:0},
+  pockets:{Petrol:0,Personal:0,Weekend:0},
+  spent:{Petrol:0,Personal:0,Weekend:0,Other:0},
+  paidNeeds:{}, reviews:[], savingsHistory:[],
+  finalizedCycles:[], cycleKey:'', archives:[], legacy:{}
+};
+
+function loadState(){
+  try{
+    const old = JSON.parse(localStorage.getItem(KEY));
+    if(!old) return structuredClone(defaults);
+
+    const s = {...structuredClone(defaults),...old};
+    s.funds = {...defaults.funds,...(old.funds||{})};
+    s.pockets = {...defaults.pockets,...(old.pockets||{})};
+    s.spent = {...defaults.spent,...(old.spent||{})};
+    s.needs = Array.isArray(old.needs) ? old.needs : [];
+    s.paidNeeds = old.paidNeeds || {};
+    s.reviews = old.reviews || [];
+    s.savingsHistory = old.savingsHistory || [];
+    s.finalizedCycles = old.finalizedCycles || [];
+    s.archives = old.archives || [];
+    s.legacy = old.legacy || {};
+
+    // Preserve and migrate the older version's data.
+    if(old.categories && !old.needs){
+      s.legacy.categories = old.categories;
+      old.categories.forEach((c,i)=>{
+        const name = String(c.name || 'Expense');
+        const amount = Number(c.amount)||0;
+        if(name.toLowerCase().includes('petrol')){
+          s.pockets.Petrol = amount;
+        }else if(name.toLowerCase().includes('weekend')){
+          s.pockets.Weekend = amount;
+        }else if(name.toLowerCase().includes('personal')){
+          s.pockets.Personal = amount;
+        }else{
+          s.needs.push({id:'legacy_'+i,name,amount});
+        }
+      });
+    }
+
+    if(old.entries && !old.needs){
+      s.legacy.entries = old.entries;
+      const now = new Date();
+      old.entries.forEach(e=>{
+        const d = new Date(e.date);
+        if(isNaN(d) || d < cycleStart(now) || d >= cycleEnd(now)) return;
+        const cat = String(e.category || e.name || '').toLowerCase();
+        const amount = Number(e.amount)||0;
+        if(cat.includes('petrol')) s.spent.Petrol += amount;
+        else if(cat.includes('weekend')) s.spent.Weekend += amount;
+        else if(cat.includes('personal')) s.spent.Personal += amount;
+        else s.spent.Other += amount;
+      });
+    }
+
+    return s;
+  }catch(e){
+    console.error('Could not load saved data:',e);
+    return structuredClone(defaults);
+  }
+}
+
+let state = loadState();
+let pinValue = '';
+let pinMode = 'unlock';
+let firstPin = '';
+let changingPin = false;
+
+function saveState(){
+  localStorage.setItem(KEY,JSON.stringify(state));
+}
+
+function money(n){
+  return 'Rs. '+Math.round(Number(n)||0).toLocaleString('en-PK');
+}
+
+function num(id){
+  return Math.max(0,Number(document.getElementById(id)?.value)||0);
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,c=>({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[c]));
+}
+
+function today(){
+  const d=new Date();
+  return new Date(d.getFullYear(),d.getMonth(),d.getDate());
+}
+
+function cycleStart(date=today()){
+  const d=new Date(date);
+  if(d.getDate()<7) d.setMonth(d.getMonth()-1);
+  d.setDate(7);
+  return d;
+}
+
+function cycleEnd(date=today()){
+  const d=cycleStart(date);
+  d.setMonth(d.getMonth()+1);
+  return d;
+}
+
+function dateKey(d){
+  return d.getFullYear()+'-'+
+    String(d.getMonth()+1).padStart(2,'0')+'-'+
+    String(d.getDate()).padStart(2,'0');
+}
+
+function currentCycleKey(){
+  return dateKey(cycleStart());
+}
+
+function daysInCycle(){
+  return Math.round((cycleEnd()-cycleStart())/86400000);
+}
+
+function cycleDaysLeft(){
+  return Math.max(0,Math.ceil((cycleEnd()-today())/86400000));
+}
+
+function mondayOf(date=today()){
+  const d=new Date(date);
+  const day=d.getDay();
+  d.setDate(d.getDate()-(day===0?6:day-1));
+  return dateKey(d);
+}
+
+function syncCycle(){
+  const key=currentCycleKey();
+  if(state.cycleKey===key) return;
+
+  if(state.cycleKey){
+    state.archives.push({
+      cycle:state.cycleKey,
+      spent:{...state.spent},
+      paidNeeds:{...state.paidNeeds},
+      reviews:[...state.reviews]
+    });
+  }
+
+  state.cycleKey=key;
+  state.paidNeeds={};
+  state.spent={Petrol:0,Personal:0,Weekend:0,Other:0};
+  state.reviews=[];
+  saveState();
+}
+
+function totalNeeds(){
+  return state.needs.reduce((sum,n)=>sum+Math.max(0,Number(n.amount)||0),0);
+}
+
+function reservedNeeds(){
+  let total=0;
+  state.needs.forEach(n=>{
+    const paid=state.paidNeeds[n.id];
+    total += paid !== undefined ? Number(paid) : Number(n.amount||0);
+  });
+  return total;
+}
+
+function plannedSpending(){
+  return Math.max(0,
+    state.salary-
+    (state.committeeOn?state.committee:0)-
+    reservedNeeds()-
+    state.savingsTarget-
+    state.emergencyTarget
+  );
+}
+
+function remainingPocket(name){
+  return Math.max(0,(state.pockets[name]||0)-(state.spent[name]||0));
+}
+
+function totalPocketSpent(){
+  return state.spent.Petrol+state.spent.Personal+state.spent.Weekend;
+}
+
+function remainingBudget(){
+  return Math.max(0,plannedSpending()-totalPocketSpent());
+}
+
+function refresh(){
+  syncCycle();
+  render();
+}
+
+function showView(id,btn){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+
+  if(id==='setup') fillSetup();
+  if(id==='weekly') renderWeekly();
+  if(id==='savings') renderSavings();
+}
+
+function render(){
+  document.getElementById('dSalary').textContent=money(state.salary);
+  document.getElementById('dAvailable').textContent=money(remainingBudget());
+  document.getElementById('dSavings').textContent=money(state.funds.savings);
+  document.getElementById('dEmergency').textContent=money(state.funds.emergency);
+
+  const start=cycleStart();
+  const end=cycleEnd();
+  const elapsed=Math.min(daysInCycle(),Math.max(0,Math.floor((today()-start)/86400000)));
+  const progress=elapsed/daysInCycle()*100;
+
+  document.getElementById('cycleLabel').textContent=
+    'Salary cycle: '+start.toLocaleDateString()+' – '+end.toLocaleDateString();
+  document.getElementById('cycleDays').textContent=cycleDaysLeft()+' days remaining';
+  document.getElementById('cycleProgress').style.width=progress+'%';
+  document.getElementById('cycleDates').textContent=
+    'Started '+start.toLocaleDateString()+' · Next salary '+end.toLocaleDateString();
+
+  document.getElementById('dashboardPockets').innerHTML=
+    ['Petrol','Personal','Weekend'].map(name=>`
+      <div class="pocket">
+        <div><b>${name}</b><div class="small">Spent: ${money(state.spent[name])}</div></div>
+        <div style="text-align:right"><b>${money(remainingPocket(name))}</b><div class="small">Remaining</div></div>
+      </div>
+    `).join('');
+
+  document.getElementById('weeklyAdvice').textContent=state.salary>0
+    ?'Your remaining spending budget is '+money(remainingBudget())+'. Keep spending within your remaining category limits.'
+    :'Complete your salary setup to get your weekly plan.';
+
+  document.getElementById('goldenTip').textContent=state.salary>0
+    ?'Your projected unspent spending budget is '+money(remainingBudget())+'. Keep it safe until your next salary.'
+    :'Set your salary and expenses to start building your savings plan.';
+
+  renderNeeds();
+  renderWeekly();
+  renderSavings();
+}
+
+function fillSetup(){
+  document.getElementById('salaryInput').value=state.salary||'';
+  document.getElementById('committeeInput').value=state.committee;
+  document.getElementById('committeeOn').checked=state.committeeOn;
+  document.getElementById('savingsTarget').value=state.savingsTarget||'';
+  document.getElementById('emergencyTarget').value=state.emergencyTarget||'';
+  renderNeeds();
+}
+
+function renderNeeds(){
+  const box=document.getElementById('needsList');
+  if(!state.needs.length){
+    box.innerHTML='<p class="small">No necessities added yet. Add your actual monthly expenses below.</p>';
+    return;
+  }
+
+  box.innerHTML=state.needs.map(n=>{
+    const paid=state.paidNeeds[n.id];
+    return `
+      <div class="item">
+        <div class="row">
+          <div style="flex:1">
+            <b>${escapeHTML(n.name)}</b>
+            <div class="small">Monthly budget: ${money(n.amount)}</div>
+            ${paid!==undefined?`<div class="small green">Paid: ${money(paid)}</div>`:''}
+          </div>
+          <button class="btn ${paid!==undefined?'secondary':''}" onclick="payNeed('${n.id}')">
+            ${paid!==undefined?'Paid ✓':'Mark paid'}
+          </button>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn secondary" onclick="editNeed('${n.id}')">Edit</button>
+          <button class="btn danger" onclick="deleteNeed('${n.id}')">Delete</button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function addNeed(){
+  const name=document.getElementById('newNeedName').value.trim();
+  const amount=num('newNeedAmount');
+  if(!name) return alert('Enter the necessity name.');
+  if(!amount) return alert('Enter its monthly budget.');
+
+  state.needs.push({id:'need_'+Date.now()+'_'+Math.random().toString(16).slice(2),name,amount});
+  document.getElementById('newNeedName').value='';
+  document.getElementById('newNeedAmount').value='';
+  saveState();
+  render();
+}
+
+function editNeed(id){
+  const n=state.needs.find(x=>x.id===id);
+  if(!n) return;
+  const name=prompt('Necessity name:',n.name);
+  if(name===null||!name.trim()) return;
+  const amount=prompt('Monthly budget (PKR):',n.amount);
+  if(amount===null||amount.trim()===''||!Number.isFinite(Number(amount))||Number(amount)<0) return;
+
+  n.name=name.trim();
+  n.amount=Number(amount);
+  saveState();
+  render();
+}
+
+function deleteNeed(id){
+  if(!confirm('Delete this necessity?')) return;
+  state.needs=state.needs.filter(n=>n.id!==id);
+  delete state.paidNeeds[id];
+  saveState();
+  render();
+}
+
+function payNeed(id){
+  const n=state.needs.find(x=>x.id===id);
+  if(!n) return;
+  const existing=state.paidNeeds[id];
+  const paid=prompt('How much did you actually pay for '+n.name+'?',existing??n.amount);
+  if(paid===null||paid.trim()===''||!Number.isFinite(Number(paid))||Number(paid)<0) return;
+
+  state.paidNeeds[id]=Number(paid);
+  saveState();
+  render();
+}
+
+function saveSetup(){
+  const salary=num('salaryInput');
+  const committee=num('committeeInput');
+  const committeeOn=document.getElementById('committeeOn').checked;
+  const savings=num('savingsTarget');
+  const emergency=num('emergencyTarget');
+
+  if(salary<=0) return alert('Please enter your monthly salary.');
+
+  const old={...state};
+  state.salary=salary;
+  state.committee=committee;
+  state.committeeOn=committeeOn;
+  state.savingsTarget=savings;
+  state.emergencyTarget=emergency;
+
+  const available=plannedSpending();
+  const petrol=prompt('Monthly petrol budget (PKR):',state.pockets.Petrol||'');
+  if(petrol===null){state=old;return}
+  const personal=prompt('Monthly personal expenses budget (PKR):',state.pockets.Personal||'');
+  if(personal===null){state=old;return}
+  const weekend=prompt('Monthly weekend enjoyment budget (PKR):',state.pockets.Weekend||'');
+  if(weekend===null){state=old;return}
+
+  const values=[petrol,personal,weekend];
+  if(values.some(v=>v.trim()===''||!Number.isFinite(Number(v))||Number(v)<0)){
+    state=old;
+    return alert('Please enter valid pocket amounts.');
+  }
+
+  const total=values.reduce((sum,v)=>sum+Number(v),0);
+  if(total>available){
+    state=old;
+    return alert('Your spending pockets exceed your available amount of '+money(available)+'. Adjust the amounts.');
+  }
+
+  state.pockets={Petrol:Number(petrol),Personal:Number(personal),Weekend:Number(weekend)};
+  saveState();
+  render();
+  alert('Your salary budget has been saved!');
+  showView('dashboard',document.querySelector('.nav button'));
+}
+
+function renderWeekly(){
+  const box=document.getElementById('weeklyPlan');
+  if(!box) return;
+
+  const days=Math.max(1,cycleDaysLeft());
+  const weekDays=Math.min(7,days);
+  const names=['Petrol','Personal','Weekend'];
+
+  box.innerHTML=names.map(name=>{
+    const amount=remainingPocket(name)*weekDays/days;
+    return `<div class="pocket"><b>${name}</b><b>${money(amount)}</b></div>`;
+  }).join('');
+
+  const total=names.reduce((sum,name)=>sum+remainingPocket(name)*weekDays/days,0);
+  document.getElementById('weeklyTip').textContent=
+    'Suggested limit for the next '+weekDays+' days: '+money(total)+
+    '. Each category is prorated using its own remaining balance and the days left in your salary cycle.';
+
+  const week=mondayOf();
+  const existing=state.reviews.find(r=>r.week===week);
+  if(existing){
+    document.getElementById('spentPetrol').value=existing.amounts.Petrol;
+    document.getElementById('spentPersonal').value=existing.amounts.Personal;
+    document.getElementById('spentWeekend').value=existing.amounts.Weekend;
+    document.getElementById('spentOther').value=existing.amounts.Other;
+  }
+
+  document.getElementById('weeklyHistory').innerHTML=state.reviews.length
+    ?state.reviews.map(r=>`
+      <div class="item">
+        <b>Week of ${escapeHTML(r.week)}</b>
+        <div class="small">Total spending: ${money(r.total)}</div>
+      </div>`).join('')
+    :'No reviews yet.';
+}
+
+function saveWeeklyReview(){
+  const amounts={
+    Petrol:num('spentPetrol'),
+    Personal:num('spentPersonal'),
+    Weekend:num('spentWeekend'),
+    Other:num('spentOther')
+  };
+  const total=Object.values(amounts).reduce((a,b)=>a+b,0);
+  const week=mondayOf();
+  const old=state.reviews.find(r=>r.week===week);
+
+  if(old){
+    if(!confirm('A review already exists for this week. Replace it with these amounts?')) return;
+    Object.keys(amounts).forEach(k=>{
+      state.spent[k]=Math.max(0,state.spent[k]-(old.amounts[k]||0)+amounts[k]);
+    });
+    old.amounts=amounts;
+    old.total=total;
+    old.date=dateKey(today());
+  }else{
+    Object.keys(amounts).forEach(k=>state.spent[k]+=amounts[k]);
+    state.reviews.push({week,date:dateKey(today()),amounts,total});
+  }
+
+  saveState();
+  render();
+  const result=document.getElementById('weeklyResult');
+  result.classList.remove('hidden');
+  result.textContent='Review saved. Total spending recorded: '+money(total)+
+    '. Remaining budget: '+money(remainingBudget())+'.';
+}
+
+function renderSavings(){
+  document.getElementById('savingsBalance').textContent=money(state.funds.savings);
+  document.getElementById('emergencyBalance').textContent=money(state.funds.emergency);
+
+  document.getElementById('cycleSavingsInputs').innerHTML=`
+    <div class="field"><label>Petrol leftover saved (PKR)</label><input id="savedPetrol" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label>Personal leftover saved (PKR)</label><input id="savedPersonal" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label>Weekend leftover saved (PKR)</label><input id="savedWeekend" type="number" min="0" placeholder="0"></div>
+    <div class="field"><label>Other amount saved (PKR)</label><input id="savedOther" type="number" min="0" placeholder="0"></div>`;
+
+  document.getElementById('savingsHistory').innerHTML=state.savingsHistory.length
+    ?state.savingsHistory.map(h=>`
+      <div class="item">
+        <b>${escapeHTML(h.cycle)}</b>
+        <div class="small">Petrol ${money(h.Petrol)} · Personal ${money(h.Personal)} · Weekend ${money(h.Weekend)} · Other ${money(h.Other)}</div>
+        <b class="green">Total saved: ${money(h.total)}</b>
+      </div>`).join('')
+    :'No savings history yet.';
+}
+
+function addToFund(){
+  const type=document.getElementById('fundType').value;
+  const amount=num('fundAmount');
+  if(!amount) return alert('Enter an amount.');
+
+  state.funds[type]+=amount;
+  document.getElementById('fundAmount').value='';
+  saveState();
+  render();
+  alert('Money added to '+type+' fund.');
+}
+
+function withdrawEmergency(){
+  const amount=num('emergencyWithdraw');
+  const reason=document.getElementById('withdrawReason').value.trim();
+  if(!amount||!reason) return alert('Enter the amount and reason.');
+  if(amount>state.funds.emergency) return alert('Your emergency fund does not have enough balance.');
+  if(!confirm('Withdraw '+money(amount)+' for: '+reason+'?')) return;
+
+  state.funds.emergency-=amount;
+  state.reviews.push({
+    week:mondayOf(),date:dateKey(today()),
+    amounts:{Petrol:0,Personal:0,Weekend:0,Other:0},
+    total:0,note:'Emergency withdrawal: '+reason+' ('+money(amount)+')'
+  });
+
+  document.getElementById('emergencyWithdraw').value='';
+  document.getElementById('withdrawReason').value='';
+  saveState();
+  render();
+  alert('Emergency withdrawal recorded.');
+}
+
+function finalizeSavings(){
+  const cycle=currentCycleKey();
+  if(state.finalizedCycles.includes(cycle))
+    return alert('This salary cycle has already been finalized.');
+
+  if(cycleDaysLeft()>3 && !confirm('Your next salary date is still more than 3 days away. Are you sure you want to finalize now?')) return;
+
+  const values={
+    Petrol:num('savedPetrol'),
+    Personal:num('savedPersonal'),
+    Weekend:num('savedWeekend'),
+    Other:num('savedOther')
+  };
+  const total=Object.values(values).reduce((a,b)=>a+b,0);
+  if(!total) return alert('Enter the actual amount you saved.');
+  if(!confirm('Record actual savings of '+money(total)+'? This will add it to your savings fund.')) return;
+
+  state.savingsHistory.push({cycle,...values,total});
+  state.funds.savings+=total;
+  state.finalizedCycles.push(cycle);
+  saveState();
+  render();
+  alert('Actual savings recorded successfully.');
+}
+
+function testReminder(){
+  alert("Don't forget to update today's transactions.");
+}
+
+function manualLock(){
+  pinValue='';
+  pinMode='unlock';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('pinScreen').classList.remove('hidden');
+  document.getElementById('pinTitle').textContent='App locked';
+  document.getElementById('pinSubtitle').textContent='Enter your 4-digit PIN';
+  document.getElementById('pinMessage').textContent='';
+  updatePinDots();
+}
+
+async function hashPin(pin){
+  const data=new TextEncoder().encode(pin);
+  const hash=await crypto.subtle.digest('SHA-256',data);
+  return Array.from(new Uint8Array(hash)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+function updatePinDots(){
+  document.querySelectorAll('.pin-dot').forEach((dot,i)=>{
+    dot.classList.toggle('filled',i<pinValue.length);
+  });
+}
+
+async function pinKey(key){
+  const msg=document.getElementById('pinMessage');
+  const lockUntil=Number(localStorage.getItem(LOCK_KEY)||0);
+
+  if(pinMode==='unlock' && Date.now()<lockUntil){
+    const seconds=Math.ceil((lockUntil-Date.now())/1000);
+    msg.textContent='Locked. Try again in '+seconds+' seconds.';
+    return;
+  }
+
+  if(key==='clear') pinValue='';
+  else if(key==='back') pinValue=pinValue.slice(0,-1);
+  else if(/^\d$/.test(key)&&pinValue.length<4) pinValue+=key;
+
+  updatePinDots();
+  msg.textContent='';
+  if(pinValue.length!==4) return;
+
+  const pin=pinValue;
+  pinValue='';
+  updatePinDots();
+
+  if(pinMode==='create'){
+    firstPin=pin;
+    pinMode='confirm';
+    document.getElementById('pinTitle').textContent='Confirm your PIN';
+    document.getElementById('pinSubtitle').textContent='Enter the same 4 digits again';
+    return;
+  }
+
+  if(pinMode==='confirm'){
+    if(pin!==firstPin){
+      firstPin='';
+      pinMode='create';
+      msg.textContent='PINs do not match. Create again.';
+      document.getElementById('pinTitle').textContent='Create your PIN';
+      document.getElementById('pinSubtitle').textContent='Choose a 4-digit PIN';
+      return;
+    }
+    localStorage.setItem(PIN_KEY,await hashPin(pin));
+    localStorage.removeItem(FAIL_KEY);
+    localStorage.removeItem(LOCK_KEY);
+    changingPin=false;
+    openApp();
+    return;
+  }
+
+  if(await hashPin(pin)===localStorage.getItem(PIN_KEY)){
+    localStorage.removeItem(FAIL_KEY);
+    localStorage.removeItem(LOCK_KEY);
+    openApp();
+  }else{
+    let fails=Number(localStorage.getItem(FAIL_KEY)||0)+1;
+    if(fails>=5){
+      localStorage.setItem(FAIL_KEY,'0');
+      localStorage.setItem(LOCK_KEY,String(Date.now()+30000));
+      msg.textContent='5 incorrect attempts. Locked for 30 seconds.';
+    }else{
+      localStorage.setItem(FAIL_KEY,String(fails));
+      msg.textContent='Incorrect PIN. Attempts left: '+(5-fails);
+    }
+  }
+}
+
+function openApp(){
+  document.getElementById('pinScreen').classList.add('hidden');
+  document.getElementById('app').classList.remove('hidden');
+  document.getElementById('bottomNav').classList.remove('hidden');
+  refresh();
+
+  const todayId=dateKey(today());
+  if(localStorage.getItem('cheeku_last_reminder_v1')!==todayId){
+    localStorage.setItem('cheeku_last_reminder_v1',todayId);
+    setTimeout(()=>alert("Don't forget to update today's transactions."),700);
+  }
+}
+
+function changePin(){
+  if(!confirm('Create a new 4-digit PIN now?')) return;
+  changingPin=true;
+  firstPin='';
+  pinValue='';
+  pinMode='create';
+  document.getElementById('app').classList.add('hidden');
+  document.getElementById('bottomNav').classList.add('hidden');
+  document.getElementById('pinScreen').classList.remove('hidden');
+  document.getElementById('pinTitle').textContent='Create your new PIN';
+  document.getElementById('pinSubtitle').textContent='Choose a 4-digit PIN';
+  document.getElementById('pinMessage').textContent='';
+  updatePinDots();
+}
+
+function resetApp(){
+  if(!confirm('This will permanently delete all app data on this device. Continue?')) return;
+  if(!confirm('Are you absolutely sure? This cannot be undone.')) return;
+  localStorage.removeItem(KEY);
+  localStorage.removeItem(PIN_KEY);
+  localStorage.removeItem(FAIL_KEY);
+  localStorage.removeItem(LOCK_KEY);
+  location.reload();
+}
+
+function initializePin(){
+  if(!localStorage.getItem(PIN_KEY)){
+    pinMode='create';
+    document.getElementById('pinTitle').textContent='Create your PIN';
+    document.getElementById('pinSubtitle').textContent='Choose a 4-digit PIN';
+  }else{
+    pinMode='unlock';
+    document.getElementById('pinTitle').textContent='Welcome back';
+    document.getElementById('pinSubtitle').textContent='Enter your 4-digit PIN';
+  }
+}
+
+initializePin();
+</script>
+</body>
+</html>
