@@ -253,11 +253,24 @@ input,select{width:100%;padding:12px;border:1px solid #dfe4ed;border-radius:11px
   <button class="btn danger full" onclick="manualLock()">Lock app now</button>
   <p class="small">Changing PIN and resetting app require your current PIN.</p>
  </div>
+
  <div class="card">
-  <div class="section-title">Reminder</div>
-  <p class="small">A reminder appears when you open the app. Background reminders are not guaranteed.</p>
-  <button class="btn secondary full" onclick="testReminder()">Show reminder</button>
+  <div class="section-title">Android Notifications 🔔</div>
+  <p class="small">Set a daily reminder to update your spending.</p>
+  <div class="check-row">
+   <input type="checkbox" id="dailyReminderOn" checked>
+   <label for="dailyReminderOn">Daily reminder enabled</label>
+  </div>
+  <div class="field">
+   <label>Daily reminder time</label>
+   <input type="time" id="dailyReminderTime" value="21:00">
+  </div>
+  <button class="btn full" onclick="enableDailyNotifications()">Enable Android Notifications</button>
+  <button class="btn secondary full" onclick="testReminder()">Send test notification</button>
+  <p class="small" id="notificationStatus">Notifications not configured.</p>
+  <div class="notice">Reminder works while the app is running or remains active in the background. A closed app may not receive scheduled reminders.</div>
  </div>
+
  <div class="card">
   <div class="section-title">App information</div>
   <p class="small">Cheeku Money Manager · Free personal budgeting app.</p>
@@ -283,6 +296,10 @@ const KEY='cheekuMoneyManager_v3';
 const PIN_KEY='cheeku_pin_hash_v1';
 const FAIL_KEY='cheeku_pin_failures_v1';
 const LOCK_KEY='cheeku_pin_lock_until_v1';
+
+const REMINDER_ON='cheeku_daily_reminder_on';
+const REMINDER_TIME='cheeku_daily_reminder_time';
+const REMINDER_LAST='cheeku_daily_reminder_last';
 
 const defaults={
  salary:0,committee:10000,committeeOn:true,salaryDay:7,
@@ -328,6 +345,7 @@ let pinValue='',pinMode='unlock',firstPin='';
 let currentView='dashboard';
 let watchId=null,rideStartedAt=null,ridePoints=[];
 let rideWakeLock=null;
+let reminderTimer=null;
 
 function saveState(){localStorage.setItem(KEY,JSON.stringify(state))}
 function money(n){return 'Rs. '+Math.round(Number(n)||0).toLocaleString('en-PK')}
@@ -362,9 +380,6 @@ function calculatePockets(){
 function refresh(){syncCycle();render()}
 
 function showView(id,btn){
- if(watchId!==null&&id!=='mine'&&state.activeRide) {
-  // GPS ride remains active when navigating; app must remain open.
- }
  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
  document.getElementById(id).classList.add('active');
  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
@@ -375,6 +390,7 @@ function showView(id,btn){
  if(id==='weekly')renderWeekly();
  if(id==='mine')renderMine();
  if(id==='savings')renderSavings();
+ if(id==='settings')loadReminderSettings();
 }
 function render(){
  const start=cycleStart(),end=cycleEnd();
@@ -574,7 +590,7 @@ function addRefill(){
  const odo=num('refillOdo'),litres=num('refillLitres'),amount=num('refillAmount');
  if(!litres||!odo)return alert('Enter odometer reading and litres.');
  const full=fullTank.checked;
- const previous=[...state.fuelLogs].reverse().find(x=>x.full);
+ const previous=state.fuelLogs.slice().reverse().find(x=>x.full);
  let average=null,kmSince=null;
  if(full&&previous){
   kmSince=odo-previous.odo;
@@ -607,6 +623,115 @@ function renderMine(){
   gpsStatus.textContent='Not tracking';
   liveDistance.textContent=(state.activeRide.distance||0).toFixed(2)+' km';
   rideButton.textContent='▶ START NEW RIDE';
+ }
+}
+
+/* ANDROID NOTIFICATIONS */
+async function getNotificationRegistration(){
+ if(!('Notification' in window))throw new Error('This browser does not support notifications.');
+ if(!('serviceWorker' in navigator))throw new Error('Service Worker is not supported.');
+ if(!window.isSecureContext)throw new Error('Notifications require HTTPS.');
+ return await navigator.serviceWorker.register('./sw.js');
+}
+async function sendMoneyNotification(){
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+ try{
+  const registration=await getNotificationRegistration();
+  await registration.showNotification('Cheeku Money Manager 💚',{
+   body:"Don't forget to update today's transactions.",
+   icon:'./icon-192.png',
+   badge:'./icon-192.png',
+   tag:'cheeku-daily-reminder',
+   data:{url:'./'}
+  });
+ }catch(error){
+  console.error('Notification error:',error);
+  const status=document.getElementById('notificationStatus');
+  if(status)status.textContent='Notification error: '+error.message;
+ }
+}
+async function enableDailyNotifications(){
+ try{
+  if(!('Notification' in window))throw new Error('Notifications are not supported in this browser.');
+  const permission=await Notification.requestPermission();
+  if(permission!=='granted'){
+   notificationStatus.textContent='Permission not granted. Allow notifications in Android site settings.';
+   return;
+  }
+  await getNotificationRegistration();
+  localStorage.setItem(REMINDER_ON,dailyReminderOn.checked?'1':'0');
+  localStorage.setItem(REMINDER_TIME,dailyReminderTime.value||'21:00');
+  notificationStatus.textContent='Notifications enabled. Daily reminder: '+dailyReminderTime.value+'.';
+  scheduleDailyReminder();
+  await sendMoneyNotification();
+ }catch(error){
+  notificationStatus.textContent=error.message;
+ }
+}
+function scheduleDailyReminder(){
+ if(reminderTimer)clearTimeout(reminderTimer);
+ if(localStorage.getItem(REMINDER_ON)!=='1')return;
+ if(!('Notification' in window)||Notification.permission!=='granted')return;
+
+ const time=localStorage.getItem(REMINDER_TIME)||'21:00';
+ const parts=time.split(':').map(Number);
+ if(parts.length!==2||!Number.isFinite(parts[0])||!Number.isFinite(parts[1]))return;
+
+ const now=new Date();
+ const next=new Date();
+ next.setHours(parts[0],parts[1],0,0);
+ if(next<=now)next.setDate(next.getDate()+1);
+
+ reminderTimer=setTimeout(async()=>{
+  const todayKey=dateKey(today());
+  if(localStorage.getItem(REMINDER_LAST)!==todayKey){
+   await sendMoneyNotification();
+   localStorage.setItem(REMINDER_LAST,todayKey);
+  }
+  scheduleDailyReminder();
+ },next.getTime()-now.getTime());
+}
+function loadReminderSettings(){
+ const enabled=localStorage.getItem(REMINDER_ON);
+ const time=localStorage.getItem(REMINDER_TIME);
+ dailyReminderOn.checked=enabled!=='0';
+ dailyReminderTime.value=time||'21:00';
+
+ if(!dailyReminderOn.dataset.bound){
+  dailyReminderOn.addEventListener('change',()=>{
+   localStorage.setItem(REMINDER_ON,dailyReminderOn.checked?'1':'0');
+   scheduleDailyReminder();
+   notificationStatus.textContent=dailyReminderOn.checked?'Daily reminder enabled.':'Daily reminder disabled.';
+  });
+  dailyReminderTime.addEventListener('change',()=>{
+   localStorage.setItem(REMINDER_TIME,dailyReminderTime.value);
+   scheduleDailyReminder();
+   notificationStatus.textContent='Reminder time saved: '+dailyReminderTime.value;
+  });
+  dailyReminderOn.dataset.bound='1';
+ }
+
+ if(!('Notification' in window)){
+  notificationStatus.textContent='Notifications are not supported by this browser.';
+ }else if(Notification.permission==='granted'){
+  notificationStatus.textContent='Notification permission granted.';
+ }else if(Notification.permission==='denied'){
+  notificationStatus.textContent='Notifications blocked. Allow them in Android site settings.';
+ }else{
+  notificationStatus.textContent='Tap Enable Android Notifications to grant permission.';
+ }
+}
+async function testReminder(){
+ try{
+  if(!('Notification' in window))throw new Error('Notifications are not supported.');
+  if(Notification.permission!=='granted'){
+   await enableDailyNotifications();
+   return;
+  }
+  await sendMoneyNotification();
+  notificationStatus.textContent='Test notification sent.';
+ }catch(error){
+  notificationStatus.textContent=error.message;
  }
 }
 
@@ -644,6 +769,8 @@ async function pinKey(key){
 function openApp(){
  pinScreen.classList.add('hidden');app.classList.remove('hidden');bottomNav.classList.remove('hidden');
  refresh();
+ loadReminderSettings();
+ scheduleDailyReminder();
  const id=dateKey(today());
  if(localStorage.getItem('cheeku_last_reminder_v1')!==id){
   localStorage.setItem('cheeku_last_reminder_v1',id);
@@ -680,10 +807,8 @@ async function resetApp(){
  if(!confirm('Are you absolutely sure? This cannot be undone.'))return;
  localStorage.removeItem(KEY);
  localStorage.removeItem(FAIL_KEY);localStorage.removeItem(LOCK_KEY);
- // Keep the existing PIN so a reset cannot silently remove app security.
  location.reload();
 }
-function testReminder(){alert("Don't forget to update today's transactions.")}
 function initializePin(){
  if(!localStorage.getItem(PIN_KEY)){pinMode='create';pinTitle.textContent='Create your PIN';pinSubtitle.textContent='Choose a 4-digit PIN'}
  else{pinMode='unlock';pinTitle.textContent='Welcome back';pinSubtitle.textContent='Enter your 4-digit PIN'}
