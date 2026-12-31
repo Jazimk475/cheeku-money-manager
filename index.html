@@ -1,174 +1,39 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101827">
-<link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="icon-192.png">
-<title>Cheeku's Money Manager</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cheeku Money Manager"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Cheeku Money Manager</title>
 <style>
-:root{--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--text:#edf3ff;--muted:#9aabc4;--line:#293952;--green:#45d6a0;--blue:#75a9ff;--orange:#ffbd69;--red:#ff7d86}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101b2d,#09111e 65%);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
-.wrap{max-width:980px;margin:auto;padding:22px 16px 50px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}.brand{font-weight:800;font-size:21px;letter-spacing:.2px}.brand span{color:var(--green)}.month{color:var(--muted);font-size:13px}
-h1{font-size:27px;line-height:1.2;margin:12px 0 6px}h2{font-size:17px;margin:0 0 14px}.sub{color:var(--muted);margin:0 0 20px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:13px}.card{background:rgba(19,30,48,.94);border:1px solid var(--line);border-radius:17px;padding:17px;box-shadow:0 10px 28px #0002}.span-12{grid-column:span 12}.span-8{grid-column:span 8}.span-6{grid-column:span 6}.span-4{grid-column:span 4}
-.metric{font-size:25px;font-weight:800;margin-top:3px}.label{color:var(--muted);font-size:12px}.green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.red{color:var(--red)}
-.bar{height:9px;background:#26364e;border-radius:99px;overflow:hidden;margin:11px 0 5px}.bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#36c995,#8de7c5);border-radius:99px}
-.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}
-.pots{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.pot{background:var(--panel2);border-radius:13px;padding:13px}.pot strong{display:block;font-size:20px;margin:4px 0}.pot input{width:100%;margin-top:8px}
-input,select,button{font:inherit}input,select{width:100%;background:#0d1727;color:var(--text);border:1px solid #344760;border-radius:10px;padding:10px 11px;outline:none}input:focus,select:focus{border-color:var(--blue)}
-button{border:0;border-radius:10px;padding:10px 14px;background:var(--green);color:#082018;font-weight:750;cursor:pointer}button.secondary{background:#263750;color:var(--text);border:1px solid #3b506c}button.danger{background:#4a2630;color:#ffdce0;border:1px solid #713843}button:active{transform:scale(.98)}
-.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field label{display:block;color:var(--muted);font-size:12px;margin:0 0 5px}.field.full{grid-column:1/-1}
-.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.list{display:flex;flex-direction:column;gap:9px}.entry{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#101a2a;border:1px solid #26364d;border-radius:11px;padding:10px 12px}.entry .desc{min-width:0}.entry .desc b{display:block;overflow-wrap:anywhere}.entry .desc small{color:var(--muted)}
-.pill{font-size:11px;padding:3px 8px;border-radius:99px;background:#263750;color:#c8d8ef}
-.note{background:#172b32;border:1px solid #285346;color:#c7f7e4;border-radius:12px;padding:12px;font-size:13px}
-hr{border:0;border-top:1px solid var(--line);margin:15px 0}
-@media(max-width:700px){.span-8,.span-6,.span-4{grid-column:span 12}.pots{grid-template-columns:1fr 1fr}.metric{font-size:22px}}
-@media(max-width:390px){.pots{grid-template-columns:1fr}.formgrid{grid-template-columns:1fr}}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="top"><div class="brand">MY <span>MONEY</span> MANAGER</div><div class="month" id="monthLabel"></div></div>
-  <h1>Apna paisa, apne control mein. 💸</h1>
-  <p class="sub">Monthly budget, daily kharchay aur savings — sab ek jagah.</p>
-
-  <section class="grid">
-    <div class="card span-4"><div class="label">Salary</div><div class="metric" id="salaryView">Rs. 35,000</div><div class="small">Monthly income</div></div>
-    <div class="card span-4"><div class="label">Committee</div><div class="metric orange" id="committeeView">Rs. 10,000</div><div class="small">Pehle minus hoti hai</div></div>
-    <div class="card span-4"><div class="label">Budget to manage</div><div class="metric green" id="availableView">Rs. 25,000</div><div class="small">Committee ke baad</div></div>
-
-    <div class="card span-8">
-      <div class="row"><h2>Monthly overview</h2><span class="pill" id="monthPill">This month</span></div>
-      <div class="row"><span class="muted">Planned expenses + personal pockets</span><b id="allocatedView">Rs. 25,000</b></div>
-      <div class="bar"><i id="budgetBar"></i></div>
-      <div class="row small"><span id="usedView">Rs. 0 spent / moved</span><span id="leftView">Rs. 25,000 left</span></div>
-      <hr>
-      <div class="row"><span class="muted">Actual logged expenses</span><b id="spentView">Rs. 0</b></div>
-      <div class="row"><span class="muted">Savings added this month</span><b class="green" id="savedView">Rs. 0</b></div>
-    </div>
-    <div class="card span-4">
-      <h2>Budget settings</h2>
-      <div class="field"><label>Salary (Rs.)</label><input id="salaryInput" type="number" min="0"></div>
-      <div class="field" style="margin-top:9px"><label>Committee (Rs.)</label><input id="committeeInput" type="number" min="0"></div>
-      <div class="actions"><button id="saveSettings">Save budget</button></div>
-    </div>
-
-    <div class="card span-6">
-      <h2>1. Zaroori expenses</h2>
-      <div class="list" id="expensePlan"></div>
-      <div class="row" style="margin-top:13px"><b>Total planned</b><b id="expenseTotal">Rs. 13,000</b></div>
-      <p class="small">In amounts ko apni zaroorat ke mutabiq edit kar sakte ho.</p>
-    </div>
-    <div class="card span-6">
-      <h2>2. Mera paisa — 4 pockets</h2>
-      <div class="pots" id="pockets"></div>
-      <div class="row" style="margin-top:13px"><b>Total personal pockets</b><b id="pocketTotal">Rs. 12,000</b></div>
-      <p class="small">Savings aur emergency ko daily spending na samjho.</p>
-    </div>
-
-    <div class="card span-6">
-      <h2>Kharcha ya saving add karo</h2>
-      <div class="formgrid">
-        <div class="field"><label>Type</label><select id="entryType"><option value="expense">Expense (kharcha)</option><option value="saving">Savings mein add</option><option value="income">Extra income</option></select></div>
-        <div class="field"><label>Amount (Rs.)</label><input id="entryAmount" type="number" min="1" placeholder="e.g. 500"></div>
-        <div class="field"><label>Category</label><select id="entryCategory"><option>Petrol</option><option>Bike maintenance</option><option>Tuition fees</option><option>Charity</option><option>Haircut</option><option>Mobile package</option><option>Weekend enjoyment</option><option>Personal shopping</option><option>Emergency</option><option>Other</option></select></div>
-        <div class="field"><label>Date</label><input id="entryDate" type="date"></div>
-        <div class="field full"><label>Note (optional)</label><input id="entryNote" type="text" placeholder="e.g. chai with friends"></div>
-      </div>
-      <div class="actions"><button id="addEntry">Add entry</button><button class="secondary" id="clearForm">Clear</button></div>
-      <p class="small">Har transaction yahan add karo — balance khud update hoga.</p>
-    </div>
-    <div class="card span-6">
-      <div class="row"><h2>Is month ka record</h2><span class="pill" id="entryCount">0 entries</span></div>
-      <div class="list" id="entries"><div class="muted small">Abhi koi entry nahi. Pehla kharcha add karo.</div></div>
-    </div>
-    <div class="card span-12">
-      <div class="row"><h2>Month-end snapshot</h2><span class="pill">Auto calculated</span></div>
-      <div class="grid">
-        <div class="span-4"><div class="label">Planned savings</div><div class="metric green" id="plannedSaveView">Rs. 6,000</div></div>
-        <div class="span-4"><div class="label">Emergency pocket</div><div class="metric blue" id="emergencyView">Rs. 2,500</div></div>
-        <div class="span-4"><div class="label">Actual expense entries</div><div class="metric" id="expenseCountView">0</div></div>
-      </div>
-      <hr>
-      <div class="note">Tip: Salary aate hi pehle committee aur zaroori expenses alag karo. Phir savings/emergency pockets set karo. Weekend ke Rs.2,000 ko 4 hafton mein Rs.500 per weekend rakho.</div>
-      <div class="actions"><button class="secondary" id="exportBtn">Download my data (CSV)</button><button class="danger" id="resetBtn">Reset app data</button></div>
-      <p class="small">Data isi browser/device mein save hota hai. Browser data clear karne se pehle CSV export kar lena.</p>
-    </div>
-  </section>
-</div>
+:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#778198;--line:#e8ebf2;--navy:#18243a;--green:#16866a;--greenbg:#e7f6f0;--blue:#4169d8;--orange:#c27a19;--red:#c34e5a;--shadow:0 8px 28px #1a2a4510}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:1050px;margin:auto;min-height:100vh;padding-bottom:90px}.header{background:var(--navy);color:#fff;padding:22px 20px 20px;border-radius:0 0 24px 24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.4px}.brand span{color:#73e0bb}.date{font-size:12px;color:#b7c3d7;margin-top:4px}.greeting{font-size:23px;font-weight:800;margin:18px 0 4px}.hint{font-size:13px;color:#c1ccdc}.content{padding:17px 15px}.view{display:none}.view.active{display:block}.section-title{font-size:19px;font-weight:800;margin:5px 0 3px}.section-sub{font-size:13px;color:var(--muted);margin:0 0 15px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);min-width:0}.wide{grid-column:1/-1}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:23px;font-weight:850;letter-spacing:-.5px;margin-top:4px}.green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.red{color:var(--red)}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row h3{font-size:15px;margin:0}.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0 6px}.progress i{display:block;height:100%;background:#35b58c;border-radius:20px;width:0}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.module{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;text-align:left;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;min-height:112px}.module .ico{font-size:24px}.module b{display:block;margin-top:8px;font-size:14px}.module small{color:var(--muted);font-size:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(7px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}.nav{display:flex;width:min(100%,720px);justify-content:space-around;gap:3px}.nav button{background:transparent;color:#788198;border:0;padding:7px 9px;border-radius:12px;font-size:11px;min-width:54px}.nav button.active{background:var(--greenbg);color:var(--green);font-weight:800}.nav .ni{display:block;font-size:19px;margin-bottom:2px}button,.btn{font:inherit;cursor:pointer}.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:750}.btn.secondary{background:#edf1f7;color:#26334b}.btn.danger{background:#fff0f1;color:var(--red)}.btn.full{width:100%;margin-top:10px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #dfe4ed;border-radius:11px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:#70bda5}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.itemname{font-weight:700;font-size:14px}.itemmeta{font-size:11px;color:var(--muted);margin-top:2px}.amount{font-weight:800;white-space:nowrap}.chip{background:#f0f3f8;border-radius:20px;padding:4px 8px;font-size:11px;color:#66718a}.notice{background:#f0f7ff;border:1px solid #dbe9ff;border-radius:13px;padding:12px;color:#435d89;font-size:12px;margin-top:12px}.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:13px}.divider{border:0;border-top:1px solid var(--line);margin:13px 0}.save-month{background:#f0faf6;border:1px solid #d5f0e4;padding:13px;border-radius:13px}.history-month{padding:12px 0;border-bottom:1px solid var(--line)}.tiny-btn{padding:6px 9px;border:0;border-radius:8px;background:#edf1f7;color:#43516b;font-size:11px}.budget-row{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.budget-row input{padding:8px;font-size:13px}.inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(min-width:760px){.content{padding:24px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wide{grid-column:span 2}.header{padding:25px 28px}.greeting{font-size:27px}}@media(max-width:380px){.metric{font-size:20px}.formgrid{grid-template-columns:1fr}.nav button{min-width:47px;padding:6px 5px}}
+</style></head>
+<body><div class="app"><header class="header"><div class="brand">CHEEKU <span>MONEY MANAGER</span></div><div class="date" id="todayLabel"></div><div class="greeting" id="hello">Paisa ab control mein. 💚</div><div class="hint">Simple budget. Clear decisions. Better savings.</div></header><main class="content">
+<section class="view active" id="dashboard"><div class="section-title">Dashboard</div><p class="section-sub">Tumhare paison ki poori picture, ek jagah.</p><div class="cards"><div class="card"><div class="metric-label">Monthly salary</div><div class="metric" id="dSalary">Rs. 35,000</div></div><div class="card"><div class="metric-label">Total spent</div><div class="metric red" id="dSpent">Rs. 0</div></div><div class="card"><div class="metric-label">Available balance</div><div class="metric green" id="dBalance">Rs. 0</div></div><div class="card"><div class="metric-label">Total savings</div><div class="metric blue" id="dSavings">Rs. 0</div></div><div class="card wide"><div class="row"><h3>This month's budget</h3><span class="chip" id="cycleLabel">Salary cycle: 7th</span></div><div class="progress"><i id="dProgress"></i></div><div class="row small"><span id="dUsed">Rs. 0 used</span><b id="dRemaining">Rs. 0 left</b></div></div><div class="card wide"><div class="row"><h3>Budget pockets</h3><span class="small">Spent / allocated</span></div><div id="dPockets"></div></div></div><div class="section-title" style="margin-top:22px">Your modules</div><p class="section-sub">Jis kaam ke liye jana ho, bas us module par tap karo.</p><div class="module-grid"><button class="module" data-go="salary"><span class="ico">💰</span><b>Salary & Budget</b><small>Salary enter karo, budget banao</small></button><button class="module" data-go="weekly"><span class="ico">🗓️</span><b>Weekly Entries</b><small>Har week ke kharchay</small></button><button class="module" data-go="expenses"><span class="ico">🧾</span><b>Monthly Expenses</b><small>Har category ka record</small></button><button class="module" data-go="leftover"><span class="ico">✨</span><b>Monthly Leftover</b><small>Bacha hua paisa savings mein</small></button><button class="module" data-go="savings"><span class="ico">🏦</span><b>Savings & Emergency</b><small>Total jama aur month history</small></button><button class="module" data-go="settings"><span class="ico">⚙️</span><b>Settings</b><small>Categories aur data</small></button></div></section>
+<section class="view" id="salary"><div class="section-title">Salary & Budget</div><p class="section-sub">Salary aate hi yahan enter karo. Salary date har mahine 7 tareekh hai.</p><div class="card"><div class="field"><label>Is month ki salary (Rs.)</label><input id="salaryInput" type="number" min="0" placeholder="35000"></div><div class="field"><label>Committee (Rs.)</label><input id="committeeInput" type="number" min="0"></div><div class="field"><label>Salary date</label><input id="salaryDay" type="number" min="1" max="28" value="7"></div><div class="row small"><span>Committee ko fixed expense rakha gaya hai.</span><label><input id="committeeOn" type="checkbox" style="width:auto"> Active</label></div><button class="btn full" id="makeBudget">Save salary & calculate budget</button><div class="notice" id="budgetAdvice">Salary enter karne ke baad app available amount aur budget plan dikhayegi.</div></div><div class="card" style="margin-top:12px"><div class="row"><h3>Budget categories</h3><span class="small">Amounts editable</span></div><div id="budgetEditor"></div><div class="inline-actions"><button class="btn secondary" id="saveAllocations">Save amounts</button><button class="btn secondary" id="autoBudget">Auto-adjust to salary</button></div></div></section>
+<section class="view" id="weekly"><div class="section-title">Weekly Entries</div><p class="section-sub">Har week yahan apna actual kharcha likho.</p><div class="card"><div class="formgrid"><div class="field"><label>Week</label><select id="weekNo"><option>Week 1</option><option>Week 2</option><option>Week 3</option><option>Week 4</option><option>Week 5</option></select></div><div class="field"><label>Category</label><select id="weeklyCategory"></select></div><div class="field"><label>Amount (Rs.)</label><input id="weeklyAmount" type="number" min="1" placeholder="e.g. 1200"></div><div class="field"><label>Date</label><input id="weeklyDate" type="date"></div><div class="field" style="grid-column:1/-1"><label>Note (optional)</label><input id="weeklyNote" placeholder="Petrol refill, oil change..."></div></div><button class="btn full" id="addWeekly">Add weekly entry</button></div><div class="card" style="margin-top:12px"><div class="row"><h3>This month's weekly record</h3><span class="chip" id="weeklyTotal">Rs. 0</span></div><div id="weeklyList"></div></div><div class="notice" id="weeklyTip">App entries dekh kar category ka remaining budget calculate karegi.</div></section>
+<section class="view" id="expenses"><div class="section-title">Monthly Expenses</div><p class="section-sub">Is mahine kitna aur kis cheez par kharch hua.</p><div class="card"><h3>Add monthly expense</h3><div class="formgrid"><div class="field"><label>Category</label><select id="monthlyCategory"></select></div><div class="field"><label>Amount (Rs.)</label><input id="monthlyAmount" type="number" min="1" placeholder="e.g. 500"></div><div class="field"><label>Date</label><input id="monthlyDate" type="date"></div><div class="field"><label>Note (optional)</label><input id="monthlyNote" placeholder="What was it for?"></div></div><button class="btn full" id="addMonthly">Save expense</button></div><div class="cards" id="expenseSummary" style="margin-top:12px"></div><div class="card" style="margin-top:12px"><div class="row"><h3>All transactions</h3><span class="chip" id="expenseCount">0 entries</span></div><div id="allEntries"></div></div></section>
+<section class="view" id="leftover"><div class="section-title">Monthly Leftover</div><p class="section-sub">Mahine ke end par jo paisa bachay, usay savings mein bhejo.</p><div class="card"><div class="metric-label">Estimated unspent money</div><div class="metric green" id="leftoverAmount">Rs. 0</div><p class="small">Salary − committee − actual expenses. Sirf woh paisa transfer karo jo waqai bacha ho.</p><div class="field"><label>Amount to transfer into savings</label><input id="transferAmount" type="number" min="0"></div><button class="btn full" id="transferBtn">Transfer to savings</button><div class="notice" id="transferNotice">Transfer karne ke baad amount savings history mein record hoga.</div></div><div class="card" style="margin-top:12px"><h3>Previous month-end transfers</h3><div id="transferHistory"></div></div></section>
+<section class="view" id="savings"><div class="section-title">Savings & Emergency</div><p class="section-sub">Tumhari jama poonji aur har mahine ki progress.</p><div class="cards"><div class="card"><div class="metric-label">Total savings</div><div class="metric green" id="totalSavings">Rs. 0</div></div><div class="card"><div class="metric-label">Emergency fund</div><div class="metric blue" id="emergencyTotal">Rs. 0</div></div></div><div class="card" style="margin-top:12px"><div class="row"><h3>Savings history</h3><span class="chip" id="savingMonths">0 months</span></div><div id="savingHistory"></div></div><div class="card" style="margin-top:12px"><h3>Add money manually</h3><div class="formgrid"><div class="field"><label>Fund</label><select id="fundType"><option value="savings">General savings</option><option value="emergency">Emergency fund</option></select></div><div class="field"><label>Amount (Rs.)</label><input id="fundAmount" type="number" min="1"></div></div><button class="btn full" id="addFund">Add to fund</button></div></section>
+<section class="view" id="settings"><div class="section-title">Settings</div><p class="section-sub">App ko apne hisaab se set karo.</p><div class="card"><h3>Expense categories</h3><div id="categorySettings"></div><div class="formgrid"><div class="field"><label>New category</label><input id="newCategory" placeholder="e.g. Clothes"></div><div class="field"><label>Monthly budget (Rs.)</label><input id="newCategoryAmount" type="number" min="0" placeholder="1000"></div></div><button class="btn full" id="addCategory">Add category</button></div><div class="card" style="margin-top:12px"><h3>Data & backup</h3><p class="small">Abhi data isi device/browser mein save hota hai. Phone aur laptop ke darmiyan automatic sync abhi enabled nahi hai.</p><div class="inline-actions"><button class="btn secondary" id="exportData">Download backup</button><label class="btn secondary" for="importFile">Restore backup</label><input id="importFile" type="file" accept="application/json" hidden></div></div></section>
+</main><nav class="bottom"><div class="nav"><button class="active" data-go="dashboard"><span class="ni">⌂</span>Home</button><button data-go="salary"><span class="ni">💰</span>Salary</button><button data-go="weekly"><span class="ni">🗓️</span>Weekly</button><button data-go="expenses"><span class="ni">🧾</span>Expenses</button><button data-go="savings"><span class="ni">🏦</span>Savings</button></div></nav></div>
 <script>
-const defaults = {
- salary:35000, committee:10000,
- expenses:[
-  {name:"Petrol",amount:4500},{name:"Bike maintenance",amount:2000},
-  {name:"Tuition fees",amount:4500},{name:"Charity",amount:1000},
-  {name:"Haircut",amount:500},{name:"Mobile package",amount:500}
- ],
- pockets:[
-  {name:"Savings",amount:6000},{name:"Weekend enjoyment",amount:2000},
-  {name:"Personal shopping",amount:1500},{name:"Emergency reserve",amount:2500}
- ],
- entries:[]
-};
-const KEY="cheekuMoneyManager_v1";
-let state;
-try{state=JSON.parse(localStorage.getItem(KEY))||structuredClone(defaults)}catch(e){state=JSON.parse(JSON.stringify(defaults))}
-const $=id=>document.getElementById(id);
-const money=n=>"Rs. "+Math.round(Number(n)||0).toLocaleString("en-PK");
-const total=a=>a.reduce((s,x)=>s+(Number(x.amount)||0),0);
-function persist(){localStorage.setItem(KEY,JSON.stringify(state));render()}
-function render(){
- $("monthLabel").textContent=new Date().toLocaleDateString("en-PK",{month:"long",year:"numeric"});
- $("salaryView").textContent=money(state.salary);$("committeeView").textContent=money(state.committee);
- const available=state.salary-state.committee, exp=total(state.expenses), pots=total(state.pockets), allocated=exp+pots;
- $("availableView").textContent=money(available);$("allocatedView").textContent=money(allocated);
- $("salaryInput").value=state.salary;$("committeeInput").value=state.committee;
- $("expensePlan").innerHTML=state.expenses.map((x,i)=>`<div class="row"><span class="muted">${esc(x.name)}</span><span style="display:flex;gap:7px;align-items:center"><input aria-label="${esc(x.name)} amount" data-exp="${i}" type="number" min="0" value="${Number(x.amount)}" style="width:105px;padding:7px"></span></div>`).join("");
- $("pockets").innerHTML=state.pockets.map((x,i)=>`<div class="pot"><span class="small">${esc(x.name)}</span><strong>${money(x.amount)}</strong><input aria-label="${esc(x.name)} amount" data-pot="${i}" type="number" min="0" value="${Number(x.amount)}"></div>`).join("");
- $("expenseTotal").textContent=money(exp);$("pocketTotal").textContent=money(pots);
- const entries=state.entries.filter(e=>sameMonth(e.date));
- const spent=entries.filter(e=>e.type==="expense").reduce((s,e)=>s+e.amount,0);
- const saved=entries.filter(e=>e.type==="saving").reduce((s,e)=>s+e.amount,0);
- const extra=entries.filter(e=>e.type==="income").reduce((s,e)=>s+e.amount,0);
- const used=spent+saved, left=available-used;
- $("usedView").textContent=money(used)+" allocated / spent";$("leftView").textContent=money(left)+" unallocated";
- $("leftView").className=left<0?"small red":"small green";
- $("budgetBar").style.width=Math.min(100,Math.max(0,available?used/available*100:0))+"%";
- $("spentView").textContent=money(spent);$("savedView").textContent=money(saved);
- $("plannedSaveView").textContent=money(state.pockets.find(p=>p.name==="Savings")?.amount||0);
- $("emergencyView").textContent=money(state.pockets.find(p=>p.name==="Emergency reserve")?.amount||0);
- $("expenseCountView").textContent=entries.filter(e=>e.type==="expense").length;
- $("entryCount").textContent=entries.length+" entries";
- $("entries").innerHTML=entries.length?entries.slice().reverse().map(e=>`<div class="entry"><div class="desc"><b>${esc(e.category)}${e.note?" — "+esc(e.note):""}</b><small>${esc(e.date)} · ${e.type==="expense"?"Expense":e.type==="saving"?"Saving":"Extra income"}</small></div><div style="text-align:right;white-space:nowrap"><b class="${e.type==="expense"?"red":"green"}">${e.type==="expense"?"−":"+"}${money(e.amount)}</b><br><button class="danger" data-del="${e.id}" style="padding:3px 8px;font-size:11px;margin-top:4px">Delete</button></div></div>`).join(""):'<div class="muted small">Abhi koi entry nahi. Pehla kharcha add karo.</div>';
-}
-function sameMonth(date){const d=new Date(date+"T12:00:00"),n=new Date();return d.getMonth()===n.getMonth()&&d.getFullYear()===n.getFullYear()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-$("saveSettings").onclick=()=>{state.salary=Math.max(0,Number($("salaryInput").value)||0);state.committee=Math.max(0,Number($("committeeInput").value)||0);persist()};
-$("expensePlan").addEventListener("change",e=>{if(e.target.dataset.exp!==undefined){state.expenses[Number(e.target.dataset.exp)].amount=Math.max(0,Number(e.target.value)||0);persist()}});
-$("pockets").addEventListener("change",e=>{if(e.target.dataset.pot!==undefined){state.pockets[Number(e.target.dataset.pot)].amount=Math.max(0,Number(e.target.value)||0);persist()}});
-$("addEntry").onclick=()=>{
- const amount=Number($("entryAmount").value),date=$("entryDate").value;
- if(!amount||amount<1||!date){alert("Amount aur date enter karo.");return}
- state.entries.push({id:Date.now(),type:$("entryType").value,amount,category:$("entryCategory").value,date,note:$("entryNote").value.trim()});
- $("entryAmount").value="";$("entryNote").value="";persist();
-};
-$("clearForm").onclick=()=>{$("entryAmount").value="";$("entryNote").value="";$("entryDate").value=new Date().toISOString().slice(0,10)};
-$("entries").addEventListener("click",e=>{if(e.target.dataset.del){state.entries=state.entries.filter(x=>String(x.id)!==e.target.dataset.del);persist()}});
-$("exportBtn").onclick=()=>{
- const rows=[["Date","Type","Category","Amount","Note"],...state.entries.map(e=>[e.date,e.type,e.category,e.amount,e.note||""])];
- const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(",")).join("\n");
- const a=document.createElement("a"),url=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.href=url;a.download="my-money-manager.csv";a.click();URL.revokeObjectURL(url);
-};
-$("resetBtn").onclick=()=>{if(confirm("Pakka? Is browser mein saved budget aur entries reset ho jayengi.")){state=JSON.parse(JSON.stringify(defaults));persist()}};
-$("entryDate").value=new Date().toISOString().slice(0,10);
+const KEY='cheekuMoneyManager_v3';const defaultState={salary:35000,committee:10000,committeeOn:true,salaryDay:7,monthKey:'',categories:[{name:'Petrol',amount:4500},{name:'Bike maintenance',amount:2000},{name:'Tuition fees',amount:4500},{name:'Charity',amount:1000},{name:'Haircut',amount:500},{name:'Mobile package',amount:500},{name:'Weekend enjoyment',amount:2000},{name:'Personal shopping',amount:1500}],entries:[],savings:[],transfers:[],funds:{savings:0,emergency:0}};
+let s;try{s={...defaultState,...JSON.parse(localStorage.getItem(KEY)||'{}')};s.categories=s.categories||defaultState.categories;s.entries=s.entries||[];s.savings=s.savings||[];s.transfers=s.transfers||[];s.funds={...defaultState.funds,...s.funds}}catch(e){s=structuredClone(defaultState)}
+const $=id=>document.getElementById(id),fmt=n=>'Rs. '+Math.round(Number(n)||0).toLocaleString('en-PK'),sum=a=>a.reduce((v,x)=>v+(+x.amount||0),0),monthKey=d=>{let x=new Date(d||Date.now());return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')},current=()=>monthKey(),monthEntries=()=>s.entries.filter(e=>monthKey(e.date)===current()),esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(KEY,JSON.stringify(s));render()};function spentFor(cat){return sum(monthEntries().filter(e=>e.category===cat&&e.type==='expense'))};function totalSpent(){return sum(monthEntries().filter(e=>e.type==='expense'))};function available(){return Math.max(0,(+s.salary||0)-(s.committeeOn?(+s.committee||0):0))};function leftOver(){return Math.max(0,available()-totalSpent())};
+function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='leftover')$('transferAmount').value=leftOver()};document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function render(){let now=new Date();$('todayLabel').textContent=now.toLocaleDateString('en-PK',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('hello').textContent='Assalam-o-alaikum! Paisa ab control mein. 💚';$('dSalary').textContent=fmt(s.salary);$('dSpent').textContent=fmt(totalSpent());$('dBalance').textContent=fmt(leftOver());$('dSavings').textContent=fmt(s.funds.savings+s.funds.emergency);let used=totalSpent(),avail=available();$('dProgress').style.width=Math.min(100,avail?used/avail*100:0)+'%';$('dUsed').textContent=fmt(used)+' spent';$('dRemaining').textContent=fmt(leftOver())+' left';$('cycleLabel').textContent='Salary cycle: '+s.salaryDay+'th';$('dPockets').innerHTML=s.categories.map(c=>{let spent=spentFor(c.name),remaining=Math.max(0,c.amount-spent);return `<div class="item"><div class="row"><span class="itemname">${esc(c.name)}</span><b class="amount">${fmt(spent)} / ${fmt(c.amount)}</b></div><div class="progress"><i style="width:${Math.min(100,c.amount?spent/c.amount*100:0)}%"></i></div><div class="small">${fmt(remaining)} remaining</div></div>`}).join('');$('salaryInput').value=s.salary;$('committeeInput').value=s.committee;$('salaryDay').value=s.salaryDay;$('committeeOn').checked=s.committeeOn;
+$('budgetEditor').innerHTML=s.categories.map((c,i)=>`<div class="budget-row"><span class="itemname">${esc(c.name)}</span><input type="number" min="0" data-budget="${i}" value="${c.amount}"></div>`).join('');let opts=s.categories.map(c=>`<option>${esc(c.name)}</option>`).join('');$('weeklyCategory').innerHTML=opts;$('monthlyCategory').innerHTML=opts;
+let weeks=monthEntries().filter(e=>e.week);$('weeklyTotal').textContent=fmt(sum(weeks));$('weeklyList').innerHTML=weeks.length?weeks.slice().reverse().map(entryHTML).join(''):'<div class="empty">Abhi weekly entry nahi hai.</div>';
+let summaries=s.categories.map(c=>({name:c.name,spent:spentFor(c.name)}));$('expenseSummary').innerHTML=summaries.map(c=>`<div class="card"><div class="metric-label">${esc(c.name)}</div><div class="metric">${fmt(c.spent)}</div><div class="small">spent this month</div></div>`).join('');let es=monthEntries();$('expenseCount').textContent=es.length+' entries';$('allEntries').innerHTML=es.length?es.slice().reverse().map(entryHTML).join(''):'<div class="empty">Is month ki entries yahan show hongi.</div>';
+$('leftoverAmount').textContent=fmt(leftOver());$('transferHistory').innerHTML=s.transfers.length?s.transfers.slice().reverse().map(t=>`<div class="history-month"><div class="row"><b>${esc(t.month)}</b><b class="green">+${fmt(t.amount)}</b></div><div class="small">Transferred to savings</div></div>`).join(''):'<div class="empty">Abhi koi transfer nahi hua.</div>';
+$('totalSavings').textContent=fmt(s.funds.savings);$('emergencyTotal').textContent=fmt(s.funds.emergency);$('savingMonths').textContent=new Set(s.savings.map(x=>x.month)).size+' months';$('savingHistory').innerHTML=s.savings.length?s.savings.slice().reverse().map(x=>`<div class="history-month"><div class="row"><b>${esc(x.month)}</b><b class="green">+${fmt(x.amount)}</b></div><div class="small">${x.fund==='emergency'?'Emergency fund':'General savings'} · ${esc(x.note||'Added to fund')}</div></div>`).join(''):'<div class="empty">Savings add karoge toh month-wise history yahan banegi.</div>';
+$('categorySettings').innerHTML=s.categories.map((c,i)=>`<div class="item row"><div><b>${esc(c.name)}</b><div class="small">Monthly budget: ${fmt(c.amount)}</div></div><button class="tiny-btn" data-remove="${i}">Remove</button></div>`).join('');}
+function entryHTML(e){return `<div class="item row"><div><div class="itemname">${esc(e.category)} ${e.note?'· '+esc(e.note):''}</div><div class="itemmeta">${esc(e.date)} ${e.week?'· '+esc(e.week):''}</div></div><div style="text-align:right"><div class="amount red">−${fmt(e.amount)}</div><button class="tiny-btn" data-delete="${e.id}">Delete</button></div></div>`}
+$('makeBudget').onclick=()=>{s.salary=Math.max(0,+$('salaryInput').value||0);s.committee=Math.max(0,+$('committeeInput').value||0);s.salaryDay=Math.min(28,Math.max(1,+$('salaryDay').value||7));s.committeeOn=$('committeeOn').checked;save();$('budgetAdvice').textContent=`Committee ke baad ${fmt(available())} available hain. Neeche categories ke amounts edit kar sakte ho; salary badalne par Auto-adjust dabao.`};
+$('saveAllocations').onclick=()=>{document.querySelectorAll('[data-budget]').forEach(i=>s.categories[+i.dataset.budget].amount=Math.max(0,+i.value||0));save()};$('autoBudget').onclick=()=>{let base=defaultState.categories.reduce((a,c)=>a+c.amount,0),room=available();s.categories.forEach((c,i)=>{let baseCat=defaultState.categories.find(x=>x.name===c.name);if(baseCat)c.amount=Math.round(room*(baseCat.amount/base))});save();$('budgetAdvice').textContent='Budget salary ke mutabiq proportionally adjust kar diya. Amounts ab bhi editable hain.'};
+function addEntry(week){let cat=week?$('weeklyCategory').value:$('weeklyCategory').value,amount=+(week?$('weeklyAmount').value:0),date=week?$('weeklyDate').value:'';if(!amount||amount<1||!date){alert('Amount aur date enter karo.');return}let note=$('weeklyNote').value.trim();s.entries.push({id:Date.now(),type:'expense',category:cat,amount,date,note,week:week?$('weekNo').value:''});$('weeklyAmount').value='';$('weeklyNote').value='';save()};$('addWeekly').onclick=()=>addEntry(true);$('weeklyDate').value=new Date().toISOString().slice(0,10);$('monthlyDate').value=new Date().toISOString().slice(0,10);$('addMonthly').onclick=()=>{let amount=+$('monthlyAmount').value||0,date=$('monthlyDate').value;if(amount<=0||!date){alert('Amount aur date enter karo.');return}s.entries.push({id:Date.now(),type:'expense',category:$('monthlyCategory').value,amount,date,note:$('monthlyNote').value.trim(),week:''});$('monthlyAmount').value='';$('monthlyNote').value='';save()};
+document.addEventListener('click',e=>{if(e.target.dataset.delete){s.entries=s.entries.filter(x=>String(x.id)!==e.target.dataset.delete);save()}if(e.target.dataset.remove!==undefined){let i=+e.target.dataset.remove;if(confirm('Is category ko remove karna hai?')){s.categories.splice(i,1);save()}}});
+$('transferBtn').onclick=()=>{let a=Math.max(0,+$('transferAmount').value||0);if(!a||a>leftOver()){alert('Transfer amount available leftover se zyada nahi ho sakta.');return}let m=current();s.funds.savings+=a;s.savings.push({month:m,amount:a,fund:'savings',note:'Month-end leftover'});s.transfers.push({month:m,amount:a});save();$('transferNotice').textContent=fmt(a)+' savings mein add ho gaye.'};$('addFund').onclick=()=>{let a=+$('fundAmount').value||0,f=$('fundType').value;if(a<=0){alert('Amount enter karo.');return}s.funds[f]+=a;s.savings.push({month:current(),amount:a,fund:f,note:'Manual deposit'});$('fundAmount').value='';save()};
+$('addCategory').onclick=()=>{let n=$('newCategory').value.trim(),a=Math.max(0,+$('newCategoryAmount').value||0);if(!n){alert('Category ka naam likho.');return}if(s.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){alert('Ye category pehle se hai.');return}s.categories.push({name:n,amount:a});$('newCategory').value='';$('newCategoryAmount').value='';save()};
+$('exportData').onclick=()=>{let blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='cheeku-money-manager-backup.json';a.click();URL.revokeObjectURL(u)};$('importFile').onchange=async e=>{try{let data=JSON.parse(await e.target.files[0].text());if(!data.categories||!data.entries)throw 0;s={...defaultState,...data};save();alert('Backup restored!')}catch(err){alert('Backup file valid nahi hai.')}};
 render();
-</script>
-<script>
-if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-}
-</script>
-</body>
-</html>
+</script><script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
