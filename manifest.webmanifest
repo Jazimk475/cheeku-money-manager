@@ -1,6 +1,6 @@
 {
   "name": "Cheeku Money Manager",
-  "short_name": "Money Manager",
+  "short_name": "Cheeku Money Manager",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
