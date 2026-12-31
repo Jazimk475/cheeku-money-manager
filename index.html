@@ -1,63 +1,219 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101827"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Cheeku Money Manager"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><title>Cheeku Money Manager</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Cheeku Money Manager</title>
+
 <style>
-:root{--bg:#f4f6fb;--card:#fff;--ink:#172033;--muted:#778198;--line:#e8ebf2;--navy:#18243a;--green:#16866a;--greenbg:#e7f6f0;--blue:#4169d8;--orange:#c27a19;--red:#c34e5a;--shadow:0 8px 28px #1a2a4510}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}.app{max-width:1050px;margin:auto;min-height:100vh;padding-bottom:90px}.header{background:var(--navy);color:#fff;padding:22px 20px 20px;border-radius:0 0 24px 24px}.brand{font-weight:850;font-size:21px;letter-spacing:-.4px}.brand span{color:#73e0bb}.date{font-size:12px;color:#b7c3d7;margin-top:4px}.greeting{font-size:23px;font-weight:800;margin:18px 0 4px}.hint{font-size:13px;color:#c1ccdc}.content{padding:17px 15px}.view{display:none}.view.active{display:block}.section-title{font-size:19px;font-weight:800;margin:5px 0 3px}.section-sub{font-size:13px;color:var(--muted);margin:0 0 15px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;box-shadow:var(--shadow);min-width:0}.wide{grid-column:1/-1}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:23px;font-weight:850;letter-spacing:-.5px;margin-top:4px}.green{color:var(--green)}.blue{color:var(--blue)}.orange{color:var(--orange)}.red{color:var(--red)}.muted{color:var(--muted)}.small{font-size:12px;color:var(--muted)}.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.row h3{font-size:15px;margin:0}.progress{height:8px;background:#edf0f5;border-radius:20px;overflow:hidden;margin:10px 0 6px}.progress i{display:block;height:100%;background:#35b58c;border-radius:20px;width:0}.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.module{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;text-align:left;box-shadow:var(--shadow);color:var(--ink);cursor:pointer;min-height:112px}.module .ico{font-size:24px}.module b{display:block;margin-top:8px;font-size:14px}.module small{color:var(--muted);font-size:12px}.bottom{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:5;padding:8px max(7px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom))}.nav{display:flex;width:min(100%,720px);justify-content:space-around;gap:3px}.nav button{background:transparent;color:#788198;border:0;padding:7px 9px;border-radius:12px;font-size:11px;min-width:54px}.nav button.active{background:var(--greenbg);color:var(--green);font-weight:800}.nav .ni{display:block;font-size:19px;margin-bottom:2px}button,.btn{font:inherit;cursor:pointer}.btn{border:0;border-radius:11px;padding:11px 14px;background:var(--green);color:white;font-weight:750}.btn.secondary{background:#edf1f7;color:#26334b}.btn.danger{background:#fff0f1;color:var(--red)}.btn.full{width:100%;margin-top:10px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}input,select{width:100%;padding:12px;border:1px solid #dfe4ed;border-radius:11px;background:#fff;color:var(--ink);font:inherit;outline:none}input:focus,select:focus{border-color:#70bda5}input[type=checkbox]{width:auto}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border-bottom:0}.itemname{font-weight:700;font-size:14px}.itemmeta{font-size:11px;color:var(--muted);margin-top:2px}.amount{font-weight:800;white-space:nowrap}.chip{background:#f0f3f8;border-radius:20px;padding:4px 8px;font-size:11px;color:#66718a}.notice{background:#f0f7ff;border:1px solid #dbe9ff;border-radius:13px;padding:12px;color:#435d89;font-size:12px;margin-top:12px}.empty{color:var(--muted);text-align:center;padding:22px 8px;font-size:13px}.history-month{padding:12px 0;border-bottom:1px solid var(--line)}.tiny-btn{padding:6px 9px;border:0;border-radius:8px;background:#edf1f7;color:#43516b;font-size:11px}.budget-row{display:grid;grid-template-columns:1fr 100px;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}.budget-row input{padding:8px;font-size:13px}.inline-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}@media(min-width:760px){.content{padding:24px}.cards{grid-template-columns:repeat(4,minmax(0,1fr))}.module-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wide{grid-column:span 2}.header{padding:25px 28px}.greeting{font-size:27px}}@media(max-width:380px){.metric{font-size:20px}.formgrid{grid-template-columns:1fr}.nav button{min-width:47px;padding:6px 5px}}
-</style></head>
-<body><div class="app"><header class="header"><div class="brand">CHEEKU <span>MONEY MANAGER</span></div><div class="date" id="todayLabel"></div><div class="greeting" id="hello">Your money, under control. 💚</div><div class="hint">Simple budget. Clear decisions. Better savings.</div></header><main class="content">
-<section class="view active" id="dashboard"><div class="section-title">Dashboard</div><p class="section-sub">Your complete money overview in one place.</p><div class="cards"><div class="card"><div class="metric-label">Monthly salary</div><div class="metric" id="dSalary">Rs. 35,000</div></div><div class="card"><div class="metric-label">Total spent this cycle</div><div class="metric red" id="dSpent">Rs. 0</div></div><div class="card"><div class="metric-label">Available balance</div><div class="metric green" id="dBalance">Rs. 0</div></div><div class="card"><div class="metric-label">Actual savings</div><div class="metric blue" id="dSavings">Rs. 0</div></div><div class="card wide"><div class="row"><h3>Current salary cycle</h3><span class="chip" id="cycleLabel">Salary cycle: 7th</span></div><div class="progress"><i id="dProgress"></i></div><div class="row small"><span id="dUsed">Rs. 0 used</span><b id="dRemaining">Rs. 0 left</b></div></div><div class="card wide"><div class="row"><h3>Budget pockets</h3><span class="small">Spent / allocated</span></div><div id="dPockets"></div></div></div><div class="section-title" style="margin-top:22px">Your modules</div><p class="section-sub">Choose a section to manage your money.</p><div class="module-grid"><button class="module" data-go="salary"><span class="ico">💰</span><b>Salary & Budget</b><small>Enter salary and plan budgets</small></button><button class="module" data-go="weekly"><span class="ico">🗓️</span><b>Weekly Entries</b><small>Record spending by week start date</small></button><button class="module" data-go="expenses"><span class="ico">🧾</span><b>Monthly Expenses</b><small>Track every transaction</small></button><button class="module" data-go="leftover"><span class="ico">✨</span><b>Monthly Leftover</b><small>Review your unspent balance</small></button><button class="module" data-go="savings"><span class="ico">🏦</span><b>Savings & Emergency</b><small>Actual funds and projected savings</small></button><button class="module" data-go="settings"><span class="ico">⚙️</span><b>Settings</b><small>Categories, reminders and data</small></button></div></section>
-<section class="view" id="salary"><div class="section-title">Salary & Budget</div><p class="section-sub">Enter your salary. Your salary cycle starts on the selected day.</p><div class="card"><div class="field"><label>Monthly salary (Rs.)</label><input id="salaryInput" type="number" min="0" placeholder="35000"></div><div class="field"><label>Committee (Rs.)</label><input id="committeeInput" type="number" min="0"></div><div class="field"><label>Salary day of month</label><input id="salaryDay" type="number" min="1" max="28" value="7"></div><div class="row small"><span>Committee is treated as a fixed expense.</span><label><input id="committeeOn" type="checkbox"> Active</label></div><button class="btn full" id="makeBudget">Save salary & auto-adjust budget</button><div class="notice" id="budgetAdvice">Enter your salary to calculate your available budget.</div></div><div class="card" style="margin-top:12px"><div class="row"><h3>Budget categories</h3><span class="small">Editable amounts</span></div><div id="budgetEditor"></div><div class="inline-actions"><button class="btn secondary" id="saveAllocations">Save amounts</button><button class="btn secondary" id="autoBudget">Auto-adjust to salary</button></div></div></section>
-<section class="view" id="weekly"><div class="section-title">Weekly Entries</div><p class="section-sub">Set the week's start date and record each expense. No week-number selection needed.</p><div class="card"><div class="formgrid"><div class="field"><label>Week starting date</label><input id="weekStart" type="date"></div><div class="field"><label>Transaction date</label><input id="weeklyDate" type="date"></div><div class="field"><label>Category</label><input id="weeklyCategory" list="categorySuggestions" placeholder="e.g. Petrol"><datalist id="categorySuggestions"></datalist></div><div class="field"><label>Amount (Rs.)</label><input id="weeklyAmount" type="number" min="1" placeholder="e.g. 1200"></div><div class="field" style="grid-column:1/-1"><label>Note (optional)</label><input id="weeklyNote" placeholder="Petrol refill, oil change..."></div></div><button class="btn full" id="addWeekly">Add weekly entry</button></div><div class="card" style="margin-top:12px"><div class="row"><h3>Weekly spending record</h3><span class="chip" id="weeklyTotal">Rs. 0</span></div><div id="weeklyList"></div></div><div class="card" style="margin-top:12px"><h3>Next week spending guide</h3><div id="weeklyTip" class="notice">Add transactions to get your next-week category limits.</div></div></section>
-<section class="view" id="expenses"><div class="section-title">Monthly Expenses</div><p class="section-sub">Track what you spend and where it goes.</p><div class="card"><h3>Add expense</h3><div class="formgrid"><div class="field"><label>Category</label><select id="monthlyCategory"></select></div><div class="field"><label>Amount (Rs.)</label><input id="monthlyAmount" type="number" min="1" placeholder="e.g. 500"></div><div class="field"><label>Date</label><input id="monthlyDate" type="date"></div><div class="field"><label>Note (optional)</label><input id="monthlyNote" placeholder="What was it for?"></div></div><button class="btn full" id="addMonthly">Save expense</button></div><div class="cards" id="expenseSummary" style="margin-top:12px"></div><div class="card" style="margin-top:12px"><div class="row"><h3>All transactions</h3><span class="chip" id="expenseCount">0 entries</span></div><div id="allEntries"></div></div></section>
-<section class="view" id="leftover"><div class="section-title">Monthly Leftover</div><p class="section-sub">Review the amount left in your current salary cycle.</p><div class="card"><div class="metric-label">Estimated unspent money</div><div class="metric green" id="leftoverAmount">Rs. 0</div><p class="small">Salary minus committee and recorded expenses. Transfer only money that is genuinely left.</p><div class="field"><label>Amount to transfer into actual savings</label><input id="transferAmount" type="number" min="0"></div><button class="btn full" id="transferBtn">Transfer to savings</button><div class="notice" id="transferNotice">Transfers are recorded in your actual savings history.</div></div><div class="card" style="margin-top:12px"><h3>Previous transfers</h3><div id="transferHistory"></div></div></section>
-<section class="view" id="savings"><div class="section-title">Savings & Emergency</div><p class="section-sub">See projected unspent budgets separately from money actually saved.</p><div class="cards"><div class="card"><div class="metric-label">Actual general savings</div><div class="metric green" id="totalSavings">Rs. 0</div></div><div class="card"><div class="metric-label">Actual emergency fund</div><div class="metric blue" id="emergencyTotal">Rs. 0</div></div><div class="card wide"><div class="metric-label">Projected savings from unspent category budgets</div><div class="metric orange" id="projectedTotal">Rs. 0</div><div class="small">This is an estimate, not cash already transferred to savings.</div><div id="projectedBreakdown"></div></div></div><div class="card" style="margin-top:12px"><div class="row"><h3>Actual savings history</h3><span class="chip" id="savingMonths">0 months</span></div><div id="savingHistory"></div></div><div class="card" style="margin-top:12px"><h3>Add money manually</h3><div class="formgrid"><div class="field"><label>Fund</label><select id="fundType"><option value="savings">General savings</option><option value="emergency">Emergency fund</option></select></div><div class="field"><label>Amount (Rs.)</label><input id="fundAmount" type="number" min="1"></div></div><button class="btn full" id="addFund">Add to fund</button></div></section>
-<section class="view" id="settings"><div class="section-title">Settings</div><p class="section-sub">Customize your app preferences.</p><div class="card"><h3>Expense categories</h3><div id="categorySettings"></div><div class="formgrid"><div class="field"><label>New category</label><input id="newCategory" placeholder="e.g. Clothes"></div><div class="field"><label>Monthly budget (Rs.)</label><input id="newCategoryAmount" type="number" min="0" placeholder="1000"></div></div><button class="btn full" id="addCategory">Add category</button></div><div class="card" style="margin-top:12px"><h3>Daily transaction reminder</h3><p class="small">Reminder text: “Don't forget to update today's transactions.” Notifications can appear when the app is opened. A static website cannot guarantee a notification while the app is fully closed.</p><button class="btn full" id="enableReminder">Enable daily reminder</button><div class="small" id="reminderStatus" style="margin-top:8px"></div></div><div class="card" style="margin-top:12px"><h3>Data & backup</h3><p class="small">Your data is saved in this browser. Automatic phone and laptop sync is not enabled.</p><div class="inline-actions"><button class="btn secondary" id="exportData">Download backup</button><label class="btn secondary" for="importFile">Restore backup</label><input id="importFile" type="file" accept="application/json" hidden></div></div></section>
-</main><nav class="bottom"><div class="nav"><button class="active" data-go="dashboard"><span class="ni">⌂</span>Home</button><button data-go="salary"><span class="ni">💰</span>Salary</button><button data-go="weekly"><span class="ni">🗓️</span>Weekly</button><button data-go="expenses"><span class="ni">🧾</span>Expenses</button><button data-go="savings"><span class="ni">🏦</span>Savings</button></div></nav></div>
-<script>
-const KEY='cheekuMoneyManager_v3';
-const defaultCategories=[{name:'Petrol',amount:4500},{name:'Bike maintenance',amount:2000},{name:'Tuition fees',amount:4500},{name:'Charity',amount:1000},{name:'Haircut',amount:500},{name:'Mobile package',amount:500},{name:'Weekend enjoyment',amount:2000},{name:'Personal shopping',amount:1500}];
-const defaultState={salary:35000,committee:10000,committeeOn:true,salaryDay:7,monthKey:'',categories:defaultCategories,entries:[],savings:[],transfers:[],funds:{savings:0,emergency:0}};
-let s;try{const old=JSON.parse(localStorage.getItem(KEY)||'{}');s={...defaultState,...old};s.categories=Array.isArray(old.categories)?old.categories:defaultCategories.map(x=>({...x}));s.entries=Array.isArray(old.entries)?old.entries:[];s.savings=Array.isArray(old.savings)?old.savings:[];s.transfers=Array.isArray(old.transfers)?old.transfers:[];s.funds={...defaultState.funds,...(old.funds||{})};}catch(e){s=JSON.parse(JSON.stringify(defaultState));}
-const localDateKey=d=>{const x=d||new Date();return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-const $=id=>document.getElementById(id),fmt=n=>'Rs. '+Math.round(Number(n)||0).toLocaleString('en-PK'),sum=a=>a.reduce((v,x)=>v+(+x.amount||0),0),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function dateAtDay(year,month,day){return new Date(year,month,day,12,0,0)}
-function cycleStart(date=new Date()){const d=new Date(date);let start=dateAtDay(d.getFullYear(),d.getMonth(),Math.min(28,+s.salaryDay||7));if(d<start)start=dateAtDay(d.getFullYear(),d.getMonth()-1,Math.min(28,+s.salaryDay||7));return start}
-function cycleEnd(date=new Date()){const st=cycleStart(date);return dateAtDay(st.getFullYear(),st.getMonth()+1,Math.min(28,+s.salaryDay||7))}
-function inCycle(date){const d=new Date((date||'')+'T12:00:00');return !isNaN(d)&&d>=cycleStart()&&d<cycleEnd()}
-function cycleEntries(){return s.entries.filter(e=>inCycle(e.date))}function monthEntries(){return cycleEntries()}
-function save(){localStorage.setItem(KEY,JSON.stringify(s));render()}
-function spentFor(cat){return sum(cycleEntries().filter(e=>e.category===cat&&e.type==='expense'))}
-function totalSpent(){return sum(cycleEntries().filter(e=>e.type==='expense'))}
-function available(){return Math.max(0,(+s.salary||0)-(s.committeeOn?(+s.committee||0):0))}
-function leftOver(){return Math.max(0,available()-totalSpent())}
-function projectedFor(cat){const c=s.categories.find(x=>x.name===cat);return Math.max(0,(+c?.amount||0)-spentFor(cat))}
-function autoAdjust(){const room=available();const weights=s.categories.map(c=>{const original=defaultCategories.find(x=>x.name.toLowerCase()===c.name.toLowerCase());return Math.max(0,Number(original?.amount??c.amount)||0)});let total=weights.reduce((a,b)=>a+b,0);if(!total){s.categories.forEach(c=>c.amount=0);return}let assigned=0;s.categories.forEach((c,i)=>{c.amount=Math.floor(room*weights[i]/total);assigned+=c.amount});let remainder=room-assigned;for(let i=0;remainder>0&&s.categories.length;i=(i+1)%s.categories.length,remainder--)s.categories[i].amount++;}
-function go(id){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===id));document.querySelectorAll('[data-go]').forEach(b=>b.classList.toggle('active',b.dataset.go===id));window.scrollTo({top:0,behavior:'smooth'});if(id==='leftover')$('transferAmount').value=leftOver()}
-document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
-function entryHTML(e){return `<div class="item row"><div><div class="itemname">${esc(e.category)} ${e.note?'· '+esc(e.note):''}</div><div class="itemmeta">${esc(e.date)} ${e.weekStart?'· Week of '+esc(e.weekStart):(e.week?'· '+esc(e.week):'')}</div></div><div style="text-align:right"><div class="amount red">−${fmt(e.amount)}</div><button class="tiny-btn" data-delete="${esc(e.id)}">Delete</button></div></div>`}
-function weeklyAdvice(){const end=cycleEnd(),today=new Date(),days=Math.max(1,Math.ceil((end-today)/(86400000))),weeks=Math.max(1,Math.ceil(days/7));const remainingByCat=s.categories.map(c=>({name:c.name,left:projectedFor(c.name)}));const total=remainingByCat.reduce((a,c)=>a+c.left,0);if(!cycleEntries().length)return 'Add your weekly expenses to see a practical spending limit for the remaining salary cycle.';const lines=remainingByCat.map(c=>`${esc(c.name)}: ${fmt(Math.floor(c.left/weeks))} per week`).join('<br>');const exhausted=remainingByCat.filter(c=>c.left===0).map(c=>c.name);return `<b>${weeks} week(s) remaining in this salary cycle.</b><br>${lines}${exhausted.length?`<br><br><b>Avoid further spending on:</b> ${exhausted.map(esc).join(', ')}.`:''}<br><br>These limits are based on each category's remaining budget, not extra money.`}
-function render(){const now=new Date();$('todayLabel').textContent=now.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});$('hello').textContent='Your money, under control. 💚';$('dSalary').textContent=fmt(s.salary);$('dSpent').textContent=fmt(totalSpent());$('dBalance').textContent=fmt(leftOver());$('dSavings').textContent=fmt((+s.funds.savings||0)+(+s.funds.emergency||0));const used=totalSpent(),avail=available();$('dProgress').style.width=Math.min(100,avail?used/avail*100:0)+'%';$('dUsed').textContent=fmt(used)+' spent';$('dRemaining').textContent=fmt(leftOver())+' left';$('cycleLabel').textContent=`Salary cycle: ${s.salaryDay}th`;
-$('dPockets').innerHTML=s.categories.map(c=>{const spent=spentFor(c.name),remaining=projectedFor(c.name);return `<div class="item"><div class="row"><span class="itemname">${esc(c.name)}</span><b class="amount">${fmt(spent)} / ${fmt(c.amount)}</b></div><div class="progress"><i style="width:${Math.min(100,c.amount?spent/c.amount*100:0)}%"></i></div><div class="small">${fmt(remaining)} remaining</div></div>`}).join('')||'<div class="empty">Add a budget category in Settings.</div>';
-$('salaryInput').value=s.salary;$('committeeInput').value=s.committee;$('salaryDay').value=s.salaryDay;$('committeeOn').checked=!!s.committeeOn;
-$('budgetEditor').innerHTML=s.categories.map((c,i)=>`<div class="budget-row"><span class="itemname">${esc(c.name)}</span><input type="number" min="0" data-budget="${i}" value="${+c.amount||0}"></div>`).join('');const opts=s.categories.map(c=>`<option value="${esc(c.name)}">`).join('');$('categorySuggestions').innerHTML=opts;$('monthlyCategory').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-const weeks=cycleEntries().filter(e=>e.weekStart||e.week);$('weeklyTotal').textContent=fmt(sum(weeks));$('weeklyList').innerHTML=weeks.length?weeks.slice().reverse().map(entryHTML).join(''):'<div class="empty">No weekly entries yet.</div>';$('weeklyTip').innerHTML=weeklyAdvice();
-const es=cycleEntries();$('expenseSummary').innerHTML=s.categories.map(c=>`<div class="card"><div class="metric-label">${esc(c.name)}</div><div class="metric">${fmt(spentFor(c.name))}</div><div class="small">spent this cycle</div></div>`).join('');$('expenseCount').textContent=es.length+' entries';$('allEntries').innerHTML=es.length?es.slice().reverse().map(entryHTML).join(''):'<div class="empty">Transactions for this salary cycle will appear here.</div>';
-$('leftoverAmount').textContent=fmt(leftOver());$('transferHistory').innerHTML=s.transfers.length?s.transfers.slice().reverse().map(t=>`<div class="history-month"><div class="row"><b>${esc(t.month)}</b><b class="green">+${fmt(t.amount)}</b></div><div class="small">Transferred to savings</div></div>`).join(''):'<div class="empty">No transfers yet.</div>';
-$('totalSavings').textContent=fmt(s.funds.savings);$('emergencyTotal').textContent=fmt(s.funds.emergency);$('savingMonths').textContent=new Set(s.savings.map(x=>x.month)).size+' months';$('savingHistory').innerHTML=s.savings.length?s.savings.slice().reverse().map(x=>`<div class="history-month"><div class="row"><b>${esc(x.month)}</b><b class="green">+${fmt(x.amount)}</b></div><div class="small">${x.fund==='emergency'?'Emergency fund':'General savings'} · ${esc(x.note||'Added to fund')}</div></div>`).join(''):'<div class="empty">Your actual savings history will appear here.</div>';
-const projected=s.categories.reduce((a,c)=>a+projectedFor(c.name),0);$('projectedTotal').textContent=fmt(projected);$('projectedBreakdown').innerHTML=s.categories.map(c=>`<div class="item row"><span class="itemname">${esc(c.name)}</span><b class="amount">${fmt(projectedFor(c.name))}</b></div>`).join('');
-$('categorySettings').innerHTML=s.categories.map((c,i)=>`<div class="item row"><div><b>${esc(c.name)}</b><div class="small">Budget: ${fmt(c.amount)}</div></div><button class="tiny-btn" data-remove="${i}">Remove</button></div>`).join('');$('reminderStatus').textContent=localStorage.getItem('cheekuReminderEnabled')==='yes'?'Daily reminder is enabled when the app is opened.':'Daily reminder is not enabled.';}
-$('makeBudget').onclick=()=>{s.salary=Math.max(0,+$('salaryInput').value||0);s.committee=Math.max(0,+$('committeeInput').value||0);s.salaryDay=Math.min(28,Math.max(1,+$('salaryDay').value||7));s.committeeOn=$('committeeOn').checked;autoAdjust();save();$('budgetAdvice').textContent=`Salary saved. ${fmt(available())} is available after committee. Your category budgets have been proportionally adjusted and can still be edited.`};
-$('saveAllocations').onclick=()=>{document.querySelectorAll('[data-budget]').forEach(i=>s.categories[+i.dataset.budget].amount=Math.max(0,+i.value||0));save();$('budgetAdvice').textContent='Your category budgets have been saved.'};$('autoBudget').onclick=()=>{autoAdjust();save();$('budgetAdvice').textContent=`Budgets adjusted successfully. ${fmt(s.categories.reduce((a,c)=>a+(+c.amount||0),0))} allocated across your categories.`};
-function addWeekly(){const cat=$('weeklyCategory').value.trim(),amount=+$('weeklyAmount').value||0,date=$('weeklyDate').value,weekStart=$('weekStart').value;if(!cat||amount<=0||!date||!weekStart){alert('Please enter the week start date, transaction date, category and amount.');return}if(!s.categories.some(c=>c.name.toLowerCase()===cat.toLowerCase())){if(confirm(`“${cat}” is not in your budget categories. Add it with a Rs. 0 budget?`))s.categories.push({name:cat,amount:0});else return}const canonical=s.categories.find(c=>c.name.toLowerCase()===cat.toLowerCase()).name;s.entries.push({id:Date.now(),type:'expense',category:canonical,amount,date,note:$('weeklyNote').value.trim(),weekStart});$('weeklyAmount').value='';$('weeklyNote').value='';save()};$('addWeekly').onclick=addWeekly;
-$('addMonthly').onclick=()=>{const amount=+$('monthlyAmount').value||0,date=$('monthlyDate').value;if(amount<=0||!date){alert('Please enter a valid amount and date.');return}s.entries.push({id:Date.now(),type:'expense',category:$('monthlyCategory').value,amount,date,note:$('monthlyNote').value.trim(),weekStart:''});$('monthlyAmount').value='';$('monthlyNote').value='';save()};
-document.addEventListener('click',e=>{if(e.target.dataset.delete){s.entries=s.entries.filter(x=>String(x.id)!==e.target.dataset.delete);save()}if(e.target.dataset.remove!==undefined){const i=+e.target.dataset.remove;if(confirm('Remove this category? Existing transactions will remain in your history.')){s.categories.splice(i,1);save()}}});
-$('transferBtn').onclick=()=>{const a=Math.max(0,+$('transferAmount').value||0);if(!a||a>leftOver()){alert('The transfer amount cannot exceed your available leftover.');return}const m=cycleStart().toISOString().slice(0,7);s.funds.savings=(+s.funds.savings||0)+a;s.savings.push({month:m,amount:a,fund:'savings',note:'Salary-cycle leftover'});s.transfers.push({month:m,amount:a});save();$('transferNotice').textContent=fmt(a)+' added to actual savings.'};
-$('addFund').onclick=()=>{const a=+$('fundAmount').value||0,f=$('fundType').value;if(a<=0){alert('Please enter an amount.');return}s.funds[f]=(+(s.funds[f]||0))+a;s.savings.push({month:cycleStart().toISOString().slice(0,7),amount:a,fund:f,note:'Manual deposit'});$('fundAmount').value='';save()};
-$('addCategory').onclick=()=>{const n=$('newCategory').value.trim(),a=Math.max(0,+$('newCategoryAmount').value||0);if(!n){alert('Please enter a category name.');return}if(s.categories.some(c=>c.name.toLowerCase()===n.toLowerCase())){alert('This category already exists.');return}s.categories.push({name:n,amount:a});$('newCategory').value='';$('newCategoryAmount').value='';save()};
-$('exportData').onclick=()=>{const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download='cheeku-money-manager-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
-$('importFile').onchange=async e=>{try{const file=e.target.files?.[0];if(!file)return;const data=JSON.parse(await file.text());if(!Array.isArray(data.categories)||!Array.isArray(data.entries))throw Error('Invalid');s={...defaultState,...data,funds:{...defaultState.funds,...(data.funds||{})}};save();alert('Backup restored successfully.')}catch(err){alert('This backup file is not valid.')}e.target.value=''};
-function runDailyReminder(){if(localStorage.getItem('cheekuReminderEnabled')!=='yes')return;const today=localDateKey();if(localStorage.getItem('cheekuReminderLastShown')===today)return;localStorage.setItem('cheekuReminderLastShown',today);const message="Don't forget to update today's transactions.";if('Notification'in window&&Notification.permission==='granted'){try{new Notification('Cheeku Money Manager',{body:message,icon:'icon-192.png'})}catch(e){}}}
-$('enableReminder').onclick=async()=>{if(!('Notification'in window)){alert('Notifications are not supported in this browser.');return}const permission=await Notification.requestPermission();if(permission==='granted'){localStorage.setItem('cheekuReminderEnabled','yes');localStorage.removeItem('cheekuReminderLastShown');$('reminderStatus').textContent='Daily reminder enabled. It will show when you open the app each day.';runDailyReminder()}else{$('reminderStatus').textContent='Notification permission was not granted. You can enable it in browser settings.'}};
-const today=localDateKey();$('weeklyDate').value=today;$('weekStart').value=today;$('monthlyDate').value=today;render();runDailyReminder();
-</script><script>if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
+:root {
+  --bg:#f3f6fc;
+  --card:#fff;
+  --ink:#172033;
+  --muted:#7b8498;
+  --line:#e7ebf2;
+  --green:#159875;
+  --blue:#4169d8;
+  --red:#d34f60;
+  --gold:#c18a29;
+  --navy:#142139;
+  --shadow:0 8px 28px #17203312;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font:15px system-ui,sans-serif;
+}
+button,input,select { font:inherit }
+button { cursor:pointer }
+.app { max-width:1000px;margin:auto;padding-bottom:90px }
+header {
+  background:var(--navy);
+  color:white;
+  padding:24px 20px;
+  border-radius:0 0 25px 25px;
+}
+.brand { font-weight:900;font-size:21px }
+.brand span { color:#70e0b9 }
+.header-sub { color:#bac6d8;font-size:12px;margin-top:5px }
+h1 { font-size:24px;margin:20px 0 4px }
+main { padding:17px }
+.view { display:none }
+.view.active { display:block;animation:appear .28s ease }
+@keyframes appear {
+  from { opacity:0;transform:translateY(8px) }
+  to { opacity:1;transform:translateY(0) }
+}
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:16px;
+  margin-bottom:13px;
+  box-shadow:var(--shadow);
+}
+.grid { display:grid;grid-template-columns:1fr 1fr;gap:10px }
+.metric { font-size:23px;font-weight:850;margin-top:5px }
+.label { color:var(--muted);font-size:12px }
+.section-title { font-size:20px;font-weight:850;margin:5px 0 }
+.sub { color:var(--muted);font-size:13px;margin:0 0 16px }
+input,select {
+  width:100%;
+  padding:12px;
+  border:1px solid #dfe4ed;
+  border-radius:11px;
+  background:white;
+  color:var(--ink);
+}
+.field { margin:12px 0 }
+.field label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:6px;
+}
+.btn {
+  background:var(--green);
+  color:white;
+  border:0;
+  padding:12px 16px;
+  border-radius:11px;
+  font-weight:750;
+}
+.btn.secondary { background:#edf1f7;color:#29364e }
+.btn.danger { background:#fff0f1;color:var(--red) }
+.btn.full { width:100%;margin-top:8px }
+.row {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.progress {
+  height:9px;
+  background:#edf0f5;
+  border-radius:20px;
+  overflow:hidden;
+  margin:10px 0;
+}
+.progress i {
+  display:block;
+  height:100%;
+  background:var(--green);
+  border-radius:20px;
+  transition:width .5s ease;
+}
+.item {
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.item:last-child { border:0 }
+.small { font-size:12px;color:var(--muted) }
+.green { color:var(--green) }
+.red { color:var(--red) }
+.blue { color:var(--blue) }
+.gold { color:var(--gold) }
+.nav {
+  position:fixed;
+  bottom:0;
+  left:0;
+  right:0;
+  background:#ffffffed;
+  backdrop-filter:blur(12px);
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:center;
+  z-index:5;
+  padding:8px;
+}
+.nav-inner {
+  display:flex;
+  width:min(100%,700px);
+  justify-content:space-around;
+}
+.nav button {
+  border:0;
+  background:transparent;
+  color:var(--muted);
+  padding:8px;
+  font-size:11px;
+  border-radius:12px;
+}
+.nav button.active {
+  color:var(--green);
+  background:#e7f6f0;
+  font-weight:800;
+}
+.nav span { display:block;font-size:19px }
+.check-row {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:12px 0;
+  border-bottom:1px solid var(--line);
+}
+.check-row input { width:20px;height:20px }
+.notice {
+  padding:13px;
+  background:#f0f7ff;
+  color:#435d89;
+  border-radius:12px;
+  font-size:13px;
+  margin-top:12px;
+}
+.tip {
+  background:#fff8e8;
+  border:1px solid #f3e4bc;
+  color:#85601c;
+  padding:14px;
+  border-radius:14px;
+  margin-top:12px;
+}
+.pin-screen {
+  position:fixed;
+  inset:0;
+  background:linear-gradient(145deg,#101827,#233957);
+  color:white;
+  z-index:100;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+}
+.pin-box { width:min(100%,350px);text-align:center }
+.pin-dots {
+  display:flex;
+  justify-content:center;
+  gap:14px;
+  margin:25px 0;
+}
+.pin-dot {
+  width:14px;height:14px;
+  border:2px solid #8d9bb1;
+  border-radius:50%;
+}
+.pin-dot.filled { background:#70e0b9;border-color:#70e0b9 }
+.pin-pad {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+.pin-pad button {
+  border:1px solid #ffffff20;
+  border-radius:14px;
+  background:#ffffff12;
+  color:white;
+  padding:16px;
+  font-size:21px;
+}
+@media(min-width:700px) {
+  main { padding:25px }
+  .grid { grid-template-columns:repeat(4,1fr) }
+}
+</style>
+</head>
