@@ -1,7 +1,6 @@
+const CACHE_NAME = "cheeku-money-manager-v3";
 
-const CACHE = "cheeku-money-manager-v4";
-
-const FILES = [
+const FILES_TO_CACHE = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
@@ -9,83 +8,104 @@ const FILES = [
   "./icon-512.png"
 ];
 
+// Install service worker
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE)
-      .then(cache => cache.addAll(FILES))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(cache => {
+      return cache.addAll(FILES_TO_CACHE);
+    })
   );
+
+  self.skipWaiting();
 });
 
+// Activate and remove old cache
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(
-        keys
-          .filter(key =>
-            key.startsWith("cheeku-money-manager-") && key !== CACHE
-          )
-          .map(key => caches.delete(key))
-      ))
-      .then(() => self.clients.claim())
+    (async () => {
+      const cacheNames = await caches.keys();
+
+      await Promise.all(
+        cacheNames
+          .filter(name => name !== CACHE_NAME)
+          .map(name => caches.delete(name))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
+// Handle app requests
 self.addEventListener("fetch", event => {
   if (event.request.method !== "GET") return;
 
-  const isPage =
-    event.request.mode === "navigate" ||
-    new URL(event.request.url).pathname.endsWith("/index.html");
+  event.respondWith(
+    (async () => {
+      try {
+        const response = await fetch(event.request);
 
-  if (isPage) {
-    event.respondWith(
-      fetch(event.request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE).then(cache =>
-            cache.put(event.request, copy)
-          );
-          return response;
-        })
-        .catch(() =>
-          caches.match(event.request).then(cached =>
-            cached || caches.match("./index.html")
-          )
-        )
-    );
-  } else {
-    event.respondWith(
-      caches.match(event.request).then(cached =>
-        cached || fetch(event.request).then(response => {
-          if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE).then(cache =>
-              cache.put(event.request, copy)
-            );
+        if (response && response.ok) {
+          const cache = await caches.open(CACHE_NAME);
+          cache.put(event.request, response.clone());
+        }
+
+        return response;
+      } catch (error) {
+        const cached = await caches.match(event.request);
+
+        if (cached) return cached;
+
+        if (event.request.mode === "navigate") {
+          return caches.match("./index.html");
+        }
+
+        throw error;
+      }
+    })()
+  );
+});
+
+// Show notification when requested by the app
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "SHOW_NOTIFICATION") {
+    event.waitUntil(
+      self.registration.showNotification(
+        "Cheeku Money Manager 💚",
+        {
+          body: "Don't forget to update today's transactions.",
+          icon: "./icon-192.png",
+          badge: "./icon-192.png",
+          tag: "cheeku-daily-reminder",
+          data: {
+            url: "./"
           }
-          return response;
-        })
+        }
       )
     );
   }
 });
 
+// Open app when notification is clicked
 self.addEventListener("notificationclick", event => {
   event.notification.close();
 
   event.waitUntil(
-    clients.matchAll({
-      type: "window",
-      includeUncontrolled: true
-    }).then(windowClients => {
-      for (const client of windowClients) {
-        if ("focus" in client) return client.focus();
+    (async () => {
+      const windows = await clients.matchAll({
+        type: "window",
+        includeUncontrolled: true
+      });
+
+      for (const client of windows) {
+        if ("focus" in client) {
+          return client.focus();
+        }
       }
 
       if (clients.openWindow) {
         return clients.openWindow("./");
       }
-    })
+    })()
   );
 });
