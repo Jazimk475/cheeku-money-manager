@@ -1,4 +1,4 @@
-const CACHE_NAME = "cheeku-money-manager-v3";
+const CACHE_NAME = "cheeku-money-manager-v4";
 
 const FILES_TO_CACHE = [
   "./",
