@@ -273,7 +273,7 @@ $('enableReminder').onclick=async()=>{if(!('Notification'in window)){alert('Noti
 
 // MINE: free on-device GPS and fuel tracking
 const MINE_KEY='cheeku_mine_v1';let mineData={bikeName:'Honda 125',fuelPrice:320,odometer:0,targetAverage:45,rides:[],fuel:[]};try{mineData={...mineData,...JSON.parse(localStorage.getItem(MINE_KEY)||'{}')}}catch(e){}
-let rideWatch=null,rideStart=0,rideTimer=null,rideMeters=0,lastPoint=null,rideTopSpeed=0,rideRoutePoints=[];
+let rideWatch=null,rideStart=0,rideTimer=null,rideMeters=0,lastPoint=null,rideTopSpeed=0,rideRoutePoints=[],lastRoutePoint=null;
 function saveMine(){localStorage.setItem(MINE_KEY,JSON.stringify(mineData));renderMine()}
 function km(n){return (Number(n)||0).toFixed(1)+' km'}
 function serviceDue(){const interval=Math.max(100,+mineData.serviceIntervalKm||1000),last=Math.max(0,+mineData.lastServiceOdo||0),next=last+interval,odo=Math.max(0,+mineData.odometer||0);return {interval,last,next,odo,remaining:next-odo,due:odo>=next}}
@@ -298,13 +298,13 @@ $('startRide').onclick=()=>{
  if(!navigator.geolocation){$('gpsMessage').textContent='GPS is not supported in this browser.';return}
  if(!window.isSecureContext){$('gpsMessage').textContent='GPS needs HTTPS. Open your GitHub Pages link.';return}
  if(rideWatch!==null)return;
- rideMeters=0;lastPoint=null;rideTopSpeed=0;rideRoutePoints=[];rideStart=Date.now();$('rideDistance').textContent='0.00';$('rideSpeed').textContent='0 km/h';$('rideTopSpeed').textContent='0 km/h';
+ rideMeters=0;lastPoint=null;rideTopSpeed=0;rideRoutePoints=[];lastRoutePoint=null;rideStart=Date.now();$('rideDistance').textContent='0.00';$('rideSpeed').textContent='0 km/h';$('rideTopSpeed').textContent='0 km/h';
  $('gpsStatus').innerHTML='<i class="status-dot"></i>GPS searching';$('gpsMessage').textContent='Waiting for GPS signal. Keep the app open.';
  $('startRide').style.display='none';$('stopRide').style.display='block';rideTimer=setInterval(updateRideClock,1000);
  rideWatch=navigator.geolocation.watchPosition(pos=>{
   if(pos.coords.accuracy>60){$('gpsMessage').textContent='GPS accuracy is weak ('+Math.round(pos.coords.accuracy)+' m). Waiting for a better signal.';return}
   const point={lat:pos.coords.latitude,lon:pos.coords.longitude},speed=Number.isFinite(pos.coords.speed)&&pos.coords.speed>=0?pos.coords.speed*3.6:0;
-  if(lastPoint){const d=haversine(lastPoint,point);if(d<250&&d>2)rideMeters+=d;if(d>=10)rideRoutePoints.push({lat:point.lat,lon:point.lon,time:new Date().toISOString()})}else{rideRoutePoints.push({lat:point.lat,lon:point.lon,time:new Date().toISOString()})}
+  if(lastPoint){const d=haversine(lastPoint,point);if(d<250&&d>2)rideMeters+=d}if(!lastRoutePoint||haversine(lastRoutePoint,point)>=10){rideRoutePoints.push({lat:point.lat,lon:point.lon,time:new Date().toISOString()});lastRoutePoint=point}
   rideTopSpeed=Math.max(rideTopSpeed,speed);$('rideDistance').textContent=(rideMeters/1000).toFixed(2);$('rideSpeed').textContent=speed.toFixed(0)+' km/h';$('rideTopSpeed').textContent=rideTopSpeed.toFixed(0)+' km/h';
   $('gpsStatus').innerHTML='<i class="status-dot"></i>GPS active';$('gpsMessage').textContent='GPS accuracy: '+Math.round(pos.coords.accuracy)+' metres';lastPoint=point;
  },err=>{$('gpsStatus').textContent='GPS issue';$('gpsMessage').textContent=err.code===1?'Location permission denied. Allow location access in browser settings.':err.code===2?'GPS position unavailable. Move to an open area.':'GPS timed out. Keep the app open and try again.'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
