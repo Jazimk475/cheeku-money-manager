@@ -83,7 +83,17 @@ button,.btn{font:inherit;cursor:pointer}.btn{border:1px solid #63d7ff;border-rad
 <div class="inline-actions"><button class="btn secondary" id="fmSpent">I've recorded today's spending</button><button class="btn secondary" id="fmNoSpend">No spending today</button></div>
 <div class="row" style="margin-top:18px"><h3>Action Centre</h3><span class="chip" id="fmPending">0 pending</span></div>
 <div id="fmTasks" style="margin-top:5px"></div>
-<div class="row" style="margin-top:16px"><h3>Personal reminders</h3><span class="small">Stored on this device</span></div>
+<div class="row" style="margin-top:18px"><h3>Recurring payments & responsibilities</h3><span class="small">Fees · Committee · Bills</span></div>
+<div class="notice">Add each important payment once. The manager will remind you before its due date, on the due date, and keep it overdue until you mark it paid. On every salary day, it will also ask you to review your upcoming payments.</div>
+<div class="formgrid">
+ <div class="field"><label>Payment / responsibility</label><input id="fmObName" placeholder="e.g. Committee or college fees"></div>
+ <div class="field"><label>Amount (Rs.)</label><input id="fmObAmount" type="number" min="0" placeholder="e.g. 10000"></div>
+ <div class="field"><label>When is it due?</label><input id="fmObDate" type="date"></div>
+ <div class="field"><label>Repeat</label><select id="fmObRepeat"><option value="monthly">Every month</option><option value="once">One time</option></select></div>
+</div>
+<button class="btn full" id="fmAddObligation">＋ Save payment reminder</button>
+<div id="fmObligationList" style="margin-top:8px"></div>
+<div class="row" style="margin-top:18px"><h3>Personal reminders</h3><span class="small">One-time tasks</span></div>
 <div class="formgrid"><div class="field"><label>Reminder</label><input id="fmReminderText" placeholder="e.g. Pay committee"></div><div class="field"><label>Due date</label><input id="fmReminderDate" type="date"></div></div>
 <button class="btn full" id="fmAddReminder">＋ Add reminder</button>
 <div class="small" id="fmReminderList" style="margin-top:8px"></div>
@@ -231,32 +241,39 @@ const today=localDateKey();$('weeklyDate').value=today;$('weekStart').value=toda
 
 // Personal Finance Manager: local-only task centre and user-created reminders.
 const FM_KEY='cheeku_finance_manager_v1';
-let fmState={reminders:[],dailyDone:{},weeklyReviewed:{}};
-try{fmState={...fmState,...JSON.parse(localStorage.getItem(FM_KEY)||'{}')}}catch(e){}
+let fmState={reminders:[],obligations:[],dailyDone:{},weeklyReviewed:{},salaryReviews:{}};
+try{fmState={...fmState,...JSON.parse(localStorage.getItem(FM_KEY)||'{}')};fmState.obligations=Array.isArray(fmState.obligations)?fmState.obligations:[];fmState.salaryReviews=fmState.salaryReviews||{}}catch(e){}
 function saveFM(){localStorage.setItem(FM_KEY,JSON.stringify(fmState));updateFinanceManager()}
 function fmDate(d=new Date()){return localDateKey(d)}
 function fmEscape(v){return esc(String(v||''))}
 function updateFinanceManager(){
  const today=fmDate(),day=new Date().getDay(),todayEntries=cycleEntries().filter(e=>e.type==='expense'&&e.date===today),todayTotal=todayEntries.reduce((a,e)=>a+(+e.amount||0),0);
- const done=fmState.dailyDone[today]||'',pending=[],tasks=[];
+ const done=fmState.dailyDone[today]||'',tasks=[];
  if(!todayEntries.length&&!done)tasks.push({id:'daily',level:'today',title:"Today's spending hasn't been checked",desc:'Record your expenses, or confirm that you did not spend anything.',action:'Check in'});
  else tasks.push({id:'daily',level:'done',title:done==='no-spend'?'No-spend day confirmed':'Daily spending check complete',desc:todayEntries.length?todayEntries.length+' entries · '+fmt(todayTotal):'No expenses recorded today.',action:'Completed'});
+ const cycleKey=fmDate(cycleStart());
+ if(today===cycleKey&&!fmState.salaryReviews[cycleKey])tasks.push({id:'salary-review',level:'today',title:'Salary-day payment review',desc:'Check your fees, committee and bills. Add or update their due dates below.',action:'Reviewed'});
  if(day===1){
   const start=new Date();start.setDate(start.getDate()-7);const end=new Date();end.setDate(end.getDate()-1);
   const lastWeek=s.entries.filter(e=>e.type==='expense'&&e.date>=fmDate(start)&&e.date<=fmDate(end));
   const reviewKey=fmDate(start);
   if(!fmState.weeklyReviewed[reviewKey])tasks.push({id:'weekly',level:'week',title:'Monday money review is due',desc:lastWeek.length+' recorded expenses last week · '+fmt(lastWeek.reduce((a,e)=>a+(+e.amount||0),0)),action:'Mark reviewed'});
  }
- const due=fmState.reminders.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date));
- due.forEach(r=>tasks.push({id:'reminder-'+r.id,level:r.date<today?'overdue':r.date===today?'today':'upcoming',title:r.text,desc:(r.date<today?'Overdue · ':r.date===today?'Due today · ':'Due · ')+r.date,action:'Complete'}));
+ const threeDays=new Date();threeDays.setDate(threeDays.getDate()+3);const soon=fmDate(threeDays);
+ fmState.obligations.filter(o=>!o.done).sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>{
+  if(o.date<=soon)tasks.push({id:'obligation-'+o.id,level:o.date<today?'overdue':o.date===today?'today':'upcoming',title:o.name+' · '+fmt(o.amount),desc:(o.date<today?'OVERDUE · ':o.date===today?'DUE TODAY · ':'Due soon · ')+o.date+(o.repeat==='monthly'?' · Monthly':' · One time'),action:'Mark paid'});
+ });
+ fmState.reminders.filter(r=>!r.done).sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>tasks.push({id:'reminder-'+r.id,level:r.date<today?'overdue':r.date===today?'today':'upcoming',title:r.text,desc:(r.date<today?'Overdue · ':r.date===today?'Due today · ':'Due · ')+r.date,action:'Complete'}));
  const open=tasks.filter(t=>t.level!=='done');
- $('fmGreeting').textContent=day===0?'Sunday check-in. Let’s close the week neatly.':day===1?'New week, fresh budget. Let’s plan smart.':'Your finances, one clear step at a time.';
+ $('fmGreeting').textContent=today===cycleKey?'Salary day. Let’s assign every rupee a job.':day===0?'Sunday check-in. Let’s close the week neatly.':day===1?'New week, fresh budget. Let’s plan smart.':'Your finances, one clear step at a time.';
  $('fmSummary').textContent=todayEntries.length?todayEntries.length+' expense entries today · '+fmt(todayTotal)+' recorded.': 'No expense entries recorded today yet.';
  $('fmDailyTask').textContent=done==='no-spend'?'✓ No-spend day confirmed.':done==='recorded'||todayEntries.length?'✓ Today’s spending has been recorded.':'Today’s check-in is waiting. Did you spend anything?';
  $('fmPending').textContent=open.length+' pending';
  $('fmTasks').innerHTML=tasks.length?tasks.map(t=>'<div class="item row" style="align-items:flex-start"><div style="min-width:0;flex:1"><b>'+fmEscape(t.title)+'</b><div class="small">'+fmEscape(t.desc)+'</div></div><button class="tiny-btn" data-fm-task="'+fmEscape(t.id)+'" '+(t.level==='done'?'disabled':'')+'>'+fmEscape(t.action)+'</button></div>').join(''):'<div class="empty">All clear. No pending finance tasks. Nice work!</div>';
+ $('fmObligationList').innerHTML=fmState.obligations.length?fmState.obligations.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(o=>'<div class="item row"><div style="min-width:0"><b>'+fmEscape(o.name)+'</b><div class="small">'+fmt(o.amount)+' · '+fmEscape(o.date)+' · '+(o.repeat==='monthly'?'Repeats monthly':o.done?'Paid / completed':'One time')+'</div></div>'+(o.done?'<span class="chip">Done</span>':'<button class="tiny-btn" data-fm-obligation="'+fmEscape(o.id)+'">Mark paid</button>')+'</div>').join(''):'<div class="empty">No recurring payments saved. Add your committee, fees or bills above.</div>';
  $('fmReminderList').innerHTML=fmState.reminders.length?fmState.reminders.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(r=>'<div class="item row"><div><b>'+fmEscape(r.text)+'</b><div class="small">'+fmEscape(r.date)+(r.done?' · Completed':'')+'</div></div>'+(r.done?'<span class="chip">Done</span>':'<button class="tiny-btn" data-fm-reminder="'+fmEscape(r.id)+'">Complete</button>')+'</div>').join(''):'<div class="empty">No personal reminders yet.</div>';
 }
+$('fmAddObligation').onclick=()=>{const name=$('fmObName').value.trim(),amount=Math.max(0,+$('fmObAmount').value||0),date=$('fmObDate').value,repeat=$('fmObRepeat').value;if(!name||!date){alert('Enter the payment name and its due date.');return}fmState.obligations.push({id:Date.now(),name,amount,date,repeat,done:false});$('fmObName').value='';$('fmObAmount').value='';$('fmObDate').value='';saveFM()};
 $('fmSpent').onclick=()=>{fmState.dailyDone[fmDate()]='recorded';saveFM()};
 $('fmNoSpend').onclick=()=>{if(confirm('Confirm that you had no spending today?')){fmState.dailyDone[fmDate()]='no-spend';saveFM()}};
 $('fmAddReminder').onclick=()=>{const text=$('fmReminderText').value.trim(),date=$('fmReminderDate').value;if(!text||!date){alert('Enter a reminder and due date.');return}fmState.reminders.push({id:Date.now(),text,date,done:false});$('fmReminderText').value='';$('fmReminderDate').value='';saveFM()};
@@ -264,10 +281,13 @@ document.addEventListener('click',e=>{
  const task=e.target.dataset.fmTask;
  if(task==='daily'){fmState.dailyDone[fmDate()]='recorded';saveFM()}
  if(task==='weekly'){const d=new Date();d.setDate(d.getDate()-7);fmState.weeklyReviewed[fmDate(d)]=true;saveFM()}
+ const oid=e.target.dataset.fmObligation;
+ if(oid){const o=fmState.obligations.find(x=>String(x.id)===oid);if(o){if(o.repeat==='monthly'){const d=new Date(o.date+'T12:00:00');d.setMonth(d.getMonth()+1);o.date=fmDate(d)}else o.done=true;saveFM()}}
+ if(task==='salary-review'){fmState.salaryReviews[fmDate(cycleStart())]=true;saveFM()}
  const rid=e.target.dataset.fmReminder;
  if(rid){const r=fmState.reminders.find(x=>String(x.id)===rid);if(r){r.done=true;saveFM()}}
 });
-$('fmReminderDate').value=localDateKey();
+$('fmReminderDate').value=localDateKey();$('fmObDate').value=localDateKey();
 
 // Smart Money Coach: all calculations run locally; no paid API or account needed.
 function updateMoneyCoach(){
