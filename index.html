@@ -59,6 +59,22 @@ button,.btn{font:inherit;cursor:pointer}.btn{border:1px solid #63d7ff;border-rad
 <button class="module" data-go="savings"><span class="ico">🏦</span><b>Savings & Emergency</b><small>Actual funds and projected savings</small></button>
 <button class="module" data-go="settings"><span class="ico">⚙️</span><b>Settings</b><small>Categories, reminders and data</small></button>
 </div>
+
+<div class="card" style="margin-top:14px;border-color:#3b91c5;background:linear-gradient(135deg,#102c50,#09182f)">
+<div class="row"><h3>⚡ Quick Expense</h3><span class="chip">One-step entry</span></div>
+<p class="small">Record a purchase without opening the full expense section.</p>
+<div class="formgrid"><div class="field"><label>Category</label><select id="quickCategory"></select></div><div class="field"><label>Amount (Rs.)</label><input id="quickAmount" type="number" min="1" inputmode="numeric" placeholder="e.g. 350"></div></div>
+<div class="field"><label>Note (optional)</label><input id="quickNote" placeholder="What did you spend on?"></div>
+<button class="btn full" id="quickAdd">＋ Save expense</button>
+<div class="small" id="quickStatus" style="margin-top:7px"></div>
+</div>
+<div class="card" style="margin-top:12px;border-color:#28739d">
+<div class="row"><h3>🧠 Money Coach</h3><span class="chip">On-device insights</span></div>
+<div class="metric green" id="coachDaily">Rs. 0</div><div class="small">Suggested daily spending limit until next salary</div>
+<div class="notice" id="coachMessage">Your spending insights will appear here.</div>
+<div class="row small" style="margin-top:10px"><span>Days remaining</span><b id="coachDays">—</b></div>
+<div class="row small" style="margin-top:5px"><span>Budget used</span><b id="coachUsed">0%</b></div>
+</div>
 </section>
 <section class="view" id="salary">
 <div class="section-title">Salary & Budget</div><p class="section-sub">Enter your salary. Your salary cycle starts on the selected day.</p>
@@ -136,7 +152,7 @@ const used=totalSpent(),avail=available();$('dProgress').style.width=Math.min(10
 $('dPockets').innerHTML=s.categories.map(c=>{const spent=spentFor(c.name),remaining=projectedFor(c.name);return `<div class="item"><div class="row"><span class="itemname">${esc(c.name)}</span><b class="amount">${fmt(spent)} / ${fmt(c.amount)}</b></div><div class="progress"><i style="width:${Math.min(100,c.amount?spent/c.amount*100:0)}%"></i></div><div class="small">${fmt(remaining)} remaining</div></div>`}).join('')||'<div class="empty">Add a budget category in Settings.</div>';
 $('salaryInput').value=s.salary;$('committeeInput').value=s.committee;$('salaryDay').value=s.salaryDay;$('committeeOn').checked=!!s.committeeOn;
 $('budgetEditor').innerHTML=s.categories.map((c,i)=>`<div class="budget-row"><span class="itemname">${esc(c.name)}</span><input type="number" min="0" data-budget="${i}" value="${+c.amount||0}"></div>`).join('');
-$('categorySuggestions').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">`).join('');$('monthlyCategory').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+$('categorySuggestions').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">`).join('');$('monthlyCategory').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');$('quickCategory').innerHTML=s.categories.map(c=>`<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
 const weeks=cycleEntries().filter(e=>e.weekStart);$('weeklyTotal').textContent=fmt(sum(weeks));$('weeklyList').innerHTML=weeks.length?weeks.slice().reverse().map(entryHTML).join(''):'<div class="empty">No weekly entries yet.</div>';$('weeklyTip').innerHTML=weeklyAdvice();
 const es=cycleEntries();$('expenseSummary').innerHTML=s.categories.map(c=>`<div class="card"><div class="metric-label">${esc(c.name)}</div><div class="metric">${fmt(spentFor(c.name))}</div><div class="small">spent this cycle</div></div>`).join('');$('expenseCount').textContent=es.length+' entries';$('allEntries').innerHTML=es.length?es.slice().reverse().map(entryHTML).join(''):'<div class="empty">Transactions for this salary cycle will appear here.</div>';
 $('leftoverAmount').textContent=fmt(leftOver());$('transferHistory').innerHTML=s.transfers.length?s.transfers.slice().reverse().map(t=>`<div class="history-month"><div class="row"><b>${esc(t.month)}</b><b class="green">+${fmt(t.amount)}</b></div><div class="small">Transferred to savings</div></div>`).join(''):'<div class="empty">No transfers yet.</div>';
@@ -144,6 +160,7 @@ $('totalSavings').textContent=fmt(s.funds.savings);$('emergencyTotal').textConte
 const projected=s.categories.reduce((a,c)=>a+projectedFor(c.name),0);$('projectedTotal').textContent=fmt(projected);$('projectedBreakdown').innerHTML=s.categories.map(c=>`<div class="item row"><span class="itemname">${esc(c.name)}</span><b class="amount">${fmt(projectedFor(c.name))}</b></div>`).join('');
 $('categorySettings').innerHTML=s.categories.map((c,i)=>`<div class="item row"><div><b>${esc(c.name)}</b><div class="small">Budget: ${fmt(c.amount)}</div></div><button class="tiny-btn" data-remove="${i}">Remove</button></div>`).join('');
 $('reminderStatus').textContent=localStorage.getItem('cheekuReminderEnabled')==='yes'?'Daily reminder is enabled when the app is opened.':'Daily reminder is not enabled.';
+updateMoneyCoach();
 }
 $('makeBudget').onclick=()=>{s.salary=Math.max(0,+$('salaryInput').value||0);s.committee=Math.max(0,+$('committeeInput').value||0);s.salaryDay=Math.min(28,Math.max(1,+$('salaryDay').value||7));s.committeeOn=$('committeeOn').checked;autoAdjust();save();$('budgetAdvice').textContent=`Salary saved. ${fmt(available())} is available after committee. Your category budgets have been proportionally adjusted and can still be edited.`};
 $('saveAllocations').onclick=()=>{document.querySelectorAll('[data-budget]').forEach(i=>s.categories[+i.dataset.budget].amount=Math.max(0,+i.value||0));save();$('budgetAdvice').textContent='Your category budgets have been saved.'};
@@ -186,6 +203,29 @@ $('changePin').onclick=async()=>{const old=prompt('Enter your current 4-digit PI
 document.querySelectorAll('[data-pin]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.pin;if(v==='clear')pinEntry='';else if(v==='back')pinEntry=pinEntry.slice(0,-1);else if(pinEntry.length<4)pinEntry+=v;paintDots();$('pinError').textContent='';if(pinEntry.length===4)setTimeout(pinSubmit,120)}));
 setTimeout(()=>{$('introScreen').style.display='none';$('pinScreen').style.display='flex';$('pinTitle').textContent=localStorage.getItem(PIN_HASH)?'Welcome Back!':'Create Your PIN';$('pinSubtitle').textContent=localStorage.getItem(PIN_HASH)?'Enter your 4-digit PIN':'Choose a 4-digit PIN to secure your app';$('mainApp').classList.add('hidden-app')},1900);
 const today=localDateKey();$('weeklyDate').value=today;$('weekStart').value=today;$('monthlyDate').value=today;render();runDailyReminder();
+
+// Smart Money Coach: all calculations run locally; no paid API or account needed.
+function updateMoneyCoach(){
+ const now=new Date(),end=cycleEnd(),days=Math.max(1,Math.ceil((end-now)/86400000));
+ const remaining=leftOver(),daily= Math.floor(remaining/days),used=available()>0?Math.min(100,Math.round(totalSpent()/available()*100)):0;
+ $('coachDaily').textContent=fmt(daily);$('coachDays').textContent=days+' days';$('coachUsed').textContent=used+'%';
+ let message='Your budget is in good shape. Keep recording expenses to get more useful insights.';
+ if(available()<=0) message='Your salary budget is currently zero. Review your salary and committee settings.';
+ else if(remaining<=0) message='Your available budget has been used. Pause non-essential spending until your next salary cycle.';
+ else if(used>=85) message='Careful: you have used '+used+'% of your available budget. Keep optional spending low.';
+ else if(daily<300) message='Your remaining daily guide is tight. Prioritise fuel, food and essential expenses.';
+ else message='You have '+fmt(remaining)+' left for '+days+' days. Try to stay near '+fmt(daily)+' per day.';
+ $('coachMessage').textContent=message;
+}
+$('quickAdd').onclick=()=>{
+ const amount=+$('quickAmount').value||0,category=$('quickCategory').value;
+ if(amount<=0){alert('Please enter an amount greater than zero.');$('quickAmount').focus();return;}
+ const date=localDateKey();
+ s.entries.push({id:Date.now(),type:'expense',category,amount,date,note:$('quickNote').value.trim(),weekStart:''});
+ $('quickAmount').value='';$('quickNote').value='';$('quickStatus').textContent=fmt(amount)+' added to '+category+'.';
+ save();
+};
+$('quickAmount').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickAdd').click()});
 </script>
 <script>
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
