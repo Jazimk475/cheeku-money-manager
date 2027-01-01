@@ -543,9 +543,9 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
   xel('xForecast').textContent=money(projected);
   const emergency=+s.funds?.emergency||0, target=Math.max(1,+xd.emergencyTarget||50000), pct=Math.min(100,emergency/target*100);
   xel('xEmergency').textContent=money(emergency);xel('xEmergencyBar').style.width=pct+'%';xel('xEmergencyNote').textContent=money(emergency)+' of '+money(target)+' target ('+Math.round(pct)+'%).';
-  const rides=mineData?.rides||[], fuel=mineData?.fuel||[], kmTotal=rides.reduce((a,r)=>a+(+r.km||0),0), fuelCost=fuel.reduce((a,f)=>a+(+f.cost||+f.amount||0),0);
-  xel('xBikeCost').textContent=kmTotal>0&&fuelCost>0?money(fuelCost/kmTotal)+'/km':'Not enough data';
-  xel('xBikeNote').textContent=rides.length+' saved rides · '+kmTotal.toFixed(1)+' km · '+fuel.length+' fuel records. Cost/km is indicative when fuel records include amounts.';
+  const rides=mineData?.rides||[], fuel=[...(mineData?.fuel||[])].sort((a,b)=>String(a.date||'').localeCompare(String(b.date||''))), kmTotal=rides.reduce((a,r)=>a+(+r.km||0),0);let fuelDistance=0,fuelSpend=0;for(let i=1;i<fuel.length;i++){const delta=(+fuel[i].odo||0)-(+fuel[i-1].odo||0);if(delta>0){fuelDistance+=delta;fuelSpend+=(+fuel[i].paid||0)}}
+  xel('xBikeCost').textContent=fuelDistance>0&&fuelSpend>0?money(fuelSpend/fuelDistance)+'/km':'Not enough data';
+  xel('xBikeNote').textContent=rides.length+' saved rides · '+kmTotal.toFixed(1)+' km · '+fuel.length+' fuel records. Running cost uses paid fuel between consecutive odometer readings.';
   const alerts=[];
   if(projected<0)alerts.push('At the current spending pace, your budget may run short before the next salary.');
   if(pool>0&&spent/pool>.75)alerts.push('You have used '+Math.round(spent/pool*100)+'% of the post-committee budget.');
