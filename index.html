@@ -230,7 +230,7 @@ let pinEntry='';const PIN_HASH='cheeku_pin_hash_v1',PIN_FAIL='cheeku_pin_failure
 async function hashPin(v){const data=new TextEncoder().encode(v);const digest=await crypto.subtle.digest('SHA-256',data);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,'0')).join('')}
 function paintDots(){document.querySelectorAll('.pin-dot').forEach((d,i)=>d.classList.toggle('filled',i<pinEntry.length))}
 async function pinSubmit(){if(pinEntry.length!==4)return;const saved=localStorage.getItem(PIN_HASH);if(!saved){localStorage.setItem(PIN_HASH,await hashPin(pinEntry));pinEntry='';$('pinError').textContent='PIN created successfully.';paintDots();unlockApp();return}const lock=+(localStorage.getItem(PIN_LOCK)||0);if(Date.now()<lock){$('pinError').textContent='Too many attempts. Try again in '+Math.ceil((lock-Date.now())/1000)+' seconds.';pinEntry='';paintDots();return}if(await hashPin(pinEntry)===saved){localStorage.removeItem(PIN_FAIL);localStorage.removeItem(PIN_LOCK);pinEntry='';unlockApp()}else{const fails=(+(localStorage.getItem(PIN_FAIL)||0))+1;localStorage.setItem(PIN_FAIL,String(fails));if(fails>=5){localStorage.setItem(PIN_LOCK,String(Date.now()+30000));localStorage.setItem(PIN_FAIL,'0');$('pinError').textContent='Too many incorrect attempts. Locked for 30 seconds.'}else $('pinError').textContent='Incorrect PIN. '+(5-fails)+' attempts left.';pinEntry='';paintDots()}}
-function unlockApp(){$('pinScreen').style.display='none';$('mainApp').classList.remove('hidden-app')}
+function unlockApp(){$('pinScreen').style.display='none';$('mainApp').classList.remove('hidden-app');setTimeout(()=>{if(window.startMoneyCoach)window.startMoneyCoach()},450)}
 function lockNow(){pinEntry='';paintDots();$('pinError').textContent='';$('mainApp').classList.add('hidden-app');$('pinScreen').style.display='flex';$('pinTitle').textContent='Welcome Back!';$('pinSubtitle').textContent='Enter your 4-digit PIN'}
 $('lockApp').onclick=lockNow;
 $('changePin').onclick=async()=>{const old=prompt('Enter your current 4-digit PIN');if(old===null)return;if(await hashPin(old)!==localStorage.getItem(PIN_HASH)){alert('Current PIN is incorrect.');return}const next=prompt('Enter your new 4-digit PIN');if(!/^[0-9]{4}$/.test(next||'')){alert('PIN must contain exactly 4 digits.');return}const again=prompt('Confirm your new 4-digit PIN');if(next!==again){alert('PINs do not match.');return}localStorage.setItem(PIN_HASH,await hashPin(next));alert('PIN changed successfully.')};
@@ -388,7 +388,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
   if($mc('mcFinish'))$mc('mcFinish').onclick=()=>{coachData.onboardingDone=true;persist();close();render();updateFinanceManager();showDailyCoach(true)};
   open();
  }
- function sState(){return window.s}
+ function sState(){return s}
  function buildQueue(){
   const today=fmDate(),day=new Date().getDay(),q=[],done=fmState.dailyDone[today]||'';
   const todayEntries=cycleEntries().filter(e=>e.type==='expense'&&e.date===today);
@@ -413,12 +413,13 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
   $mc('mcActions').innerHTML=buttons;
   $mc('mcPrimary').onclick=t.run||(()=>{close()});
   $mc('mcLater').onclick=close;
-  if($mc('mcSecondary'))$mc('mcSecondary').onclick=t.alt;
+  if($mc('mcSecondary'))$mc('mcSecondary').onclick=()=>{if(t.alt)t.alt();if(t.id!=='weekly')showNextTask()};
   open();
  }
  function showDailyCoach(force=false){
   const today=fmDate();
   if(!force&&coachData.lastPromptDate===today)return;
+  if(!buildQueue().length)return;
   coachData.lastPromptDate=today;persist();showNextTask();
  }
  window.startMoneyCoach=()=>{
