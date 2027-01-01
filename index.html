@@ -273,7 +273,7 @@ $('enableReminder').onclick=async()=>{if(!('Notification'in window)){alert('Noti
 
 // MINE: free on-device GPS and fuel tracking
 const MINE_KEY='cheeku_mine_v1';let mineData={bikeName:'Honda 125',fuelPrice:320,odometer:0,targetAverage:45,rides:[],fuel:[]};try{mineData={...mineData,...JSON.parse(localStorage.getItem(MINE_KEY)||'{}')}}catch(e){}
-let rideWatch=null,rideStart=0,rideTimer=null,rideMeters=0,lastPoint=null,rideTopSpeed=0;
+let rideWatch=null,rideStart=0,rideTimer=null,rideMeters=0,lastPoint=null,rideTopSpeed=0,rideRoutePoints=[];
 function saveMine(){localStorage.setItem(MINE_KEY,JSON.stringify(mineData));renderMine()}
 function km(n){return (Number(n)||0).toFixed(1)+' km'}
 function serviceDue(){const interval=Math.max(100,+mineData.serviceIntervalKm||1000),last=Math.max(0,+mineData.lastServiceOdo||0),next=last+interval,odo=Math.max(0,+mineData.odometer||0);return {interval,last,next,odo,remaining:next-odo,due:odo>=next}}
@@ -286,7 +286,7 @@ function renderMine(){
  $('serviceStatus').textContent=service.due?'Service due':service.remaining<=200?'Due soon':'On schedule';
  $('serviceMessage').textContent=service.due?'Service is due. Current odometer is '+service.odo+' km; target was '+service.next+' km.': 'Next service at '+service.next.toLocaleString('en-PK')+' km · '+service.remaining.toLocaleString('en-PK')+' km remaining.';
  $('serviceStatus').style.color=service.due?'#ff8195':service.remaining<=200?'#ffd27a':'';
- $('rideHistory').innerHTML=mineData.rides.length?mineData.rides.slice().reverse().map(r=>'<div class="ride-log"><div><b>'+esc(r.date)+'</b><div class="small">'+esc(r.duration||'')+' · Avg '+(+r.avgSpeed||0).toFixed(1)+' km/h · Top '+(+r.topSpeed||0).toFixed(1)+' km/h</div></div><b>'+ (+r.km).toFixed(2)+' km</b></div>').join(''):'<div class="empty">No rides saved yet.</div>';
+ $('rideHistory').innerHTML=mineData.rides.length?mineData.rides.slice().reverse().map((r,i)=>'<div class="ride-log"><div><b>'+esc(r.date)+'</b><div class="small">'+esc(r.purpose||'Ride')+' · '+esc(r.duration||'')+' · Avg '+(+r.avgSpeed||0).toFixed(1)+' km/h · Top '+(+r.topSpeed||0).toFixed(1)+' km/h</div>'+(r.route&&r.route.length>1?'<button class="tiny-btn" data-gpx="'+(mineData.rides.length-1-i)+'">Export GPS route</button>':'')+'</div><b>'+ (+r.km).toFixed(2)+' km</b></div>').join(''):'<div class="empty">No rides saved yet.</div>';
  $('fuelHistory').innerHTML=mineData.fuel.length?mineData.fuel.slice().reverse().map(f=>'<div class="ride-log"><div><b>'+esc(f.date)+'</b><div class="small">'+(+f.litres).toFixed(2)+' L · '+fmt(f.paid)+'</div></div><div style="text-align:right"><b>'+(f.average>0?f.average.toFixed(1)+' km/L':'—')+'</b><div class="small">'+(f.average>0?'calculated average':'first reading')+'</div></div></div>').join(''):'<div class="empty">No fuel entries yet.</div>';
  $('rideCount').textContent=mineData.rides.length+' rides';$('fuelCount').textContent=mineData.fuel.length+' entries';
 }
@@ -298,13 +298,13 @@ $('startRide').onclick=()=>{
  if(!navigator.geolocation){$('gpsMessage').textContent='GPS is not supported in this browser.';return}
  if(!window.isSecureContext){$('gpsMessage').textContent='GPS needs HTTPS. Open your GitHub Pages link.';return}
  if(rideWatch!==null)return;
- rideMeters=0;lastPoint=null;rideTopSpeed=0;rideStart=Date.now();$('rideDistance').textContent='0.00';$('rideSpeed').textContent='0 km/h';$('rideTopSpeed').textContent='0 km/h';
+ rideMeters=0;lastPoint=null;rideTopSpeed=0;rideRoutePoints=[];rideStart=Date.now();$('rideDistance').textContent='0.00';$('rideSpeed').textContent='0 km/h';$('rideTopSpeed').textContent='0 km/h';
  $('gpsStatus').innerHTML='<i class="status-dot"></i>GPS searching';$('gpsMessage').textContent='Waiting for GPS signal. Keep the app open.';
  $('startRide').style.display='none';$('stopRide').style.display='block';rideTimer=setInterval(updateRideClock,1000);
  rideWatch=navigator.geolocation.watchPosition(pos=>{
   if(pos.coords.accuracy>60){$('gpsMessage').textContent='GPS accuracy is weak ('+Math.round(pos.coords.accuracy)+' m). Waiting for a better signal.';return}
   const point={lat:pos.coords.latitude,lon:pos.coords.longitude},speed=Number.isFinite(pos.coords.speed)&&pos.coords.speed>=0?pos.coords.speed*3.6:0;
-  if(lastPoint){const d=haversine(lastPoint,point);if(d<250&&d>2)rideMeters+=d}
+  if(lastPoint){const d=haversine(lastPoint,point);if(d<250&&d>2)rideMeters+=d;if(d>=10)rideRoutePoints.push({lat:point.lat,lon:point.lon,time:new Date().toISOString()})}else{rideRoutePoints.push({lat:point.lat,lon:point.lon,time:new Date().toISOString()})}
   rideTopSpeed=Math.max(rideTopSpeed,speed);$('rideDistance').textContent=(rideMeters/1000).toFixed(2);$('rideSpeed').textContent=speed.toFixed(0)+' km/h';$('rideTopSpeed').textContent=rideTopSpeed.toFixed(0)+' km/h';
   $('gpsStatus').innerHTML='<i class="status-dot"></i>GPS active';$('gpsMessage').textContent='GPS accuracy: '+Math.round(pos.coords.accuracy)+' metres';lastPoint=point;
  },err=>{$('gpsStatus').textContent='GPS issue';$('gpsMessage').textContent=err.code===1?'Location permission denied. Allow location access in browser settings.':err.code===2?'GPS position unavailable. Move to an open area.':'GPS timed out. Keep the app open and try again.'},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
@@ -314,7 +314,7 @@ $('stopRide').onclick=()=>{
  const duration=Math.max(1,Math.floor((Date.now()-rideStart)/1000)),distance=rideMeters/1000,avgSpeed=distance/(duration/3600),durationText=[Math.floor(duration/3600),Math.floor(duration%3600/60),duration%60].map(x=>String(x).padStart(2,'0')).join(':');
  let estimate=0;
  if(distance>0.02){
-  mineData.rides.push({date:localDateKey(),km:distance,duration:durationText,avgSpeed,topSpeed:rideTopSpeed});
+  mineData.rides.push({date:localDateKey(),km:distance,duration:durationText,avgSpeed,topSpeed:rideTopSpeed,route:rideRoutePoints.slice()});
   mineData.odometer=Math.max(0,+mineData.odometer||0)+distance;$('odometer').value=mineData.odometer.toFixed(1);
   estimate=(distance/Math.max(1,+mineData.targetAverage||45))*Math.max(0,+mineData.fuelPrice||0);
  }
@@ -672,6 +672,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
  function download(name,content,type){const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
  el('serviceRecordDate').value=today();el('lifeChallengeStart').value=today();
  // Tag each saved ride with its selected purpose without changing older ride records.
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-gpx]');if(!b)return;const ride=mineData.rides[+b.dataset.gpx];if(!ride||!ride.route||ride.route.length<2){alert('This ride has no saved GPS route.');return}const points=ride.route.map(p=>'<trkpt lat="'+p.lat+'" lon="'+p.lon+'"><time>'+p.time+'</time></trkpt>').join(''),gpx='<?xml version="1.0" encoding="UTF-8"?><gpx version="1.1" creator="Cheeku Money Manager" xmlns="http://www.topografix.com/GPX/1/1"><trk><name>Cheeku ride '+ride.date+'</name><trkseg>'+points+'</trkseg></trk></gpx>',blob=new Blob([gpx],{type:'application/gpx+xml'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='cheeku-ride-'+ride.date+'.gpx';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)});
  const stop=el('stopRide');if(stop){const original=stop.onclick;stop.onclick=function(){const before=mineData.rides.length;original.call(this);if(mineData.rides.length>before){mineData.rides[mineData.rides.length-1].purpose=el('ridePurpose').value;saveMine()}}}
  const oldSaveMine=window.saveMine;if(typeof oldSaveMine==='function')window.saveMine=function(){oldSaveMine();el('garageDistance').textContent=mineData.rides.reduce((a,r)=>a+(+r.km||0),0).toFixed(1)+' km';el('garageFuelSpend').textContent=cash(mineData.fuel.reduce((a,f)=>a+(+f.paid||0),0));};
  el('garageDistance').textContent=mineData.rides.reduce((a,r)=>a+(+r.km||0),0).toFixed(1)+' km';el('garageFuelSpend').textContent=cash(mineData.fuel.reduce((a,f)=>a+(+f.paid||0),0));
