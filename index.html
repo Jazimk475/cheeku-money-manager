@@ -70,7 +70,7 @@ button,.btn{font:inherit;cursor:pointer}.btn{border:1px solid #63d7ff;border-rad
 </div>
 <div class="card" style="margin-top:12px;border-color:#28739d">
 <div class="row"><h3>🧠 Money Coach</h3><span class="chip">On-device insights</span></div>
-<div class="metric green" id="coachDaily">Rs. 0</div><div class="small">Suggested daily flexible spending limit</div><div class="row small" style="margin-top:8px"><span>Current week allowance</span><b id="coachWeekly">Rs. 0</b></div><div class="notice" id="coachMonday" style="display:none"></div>
+<div class="metric green" id="coachDaily">Rs. 0</div><div class="small">Today’s adjusted spending limit</div><div class="row small" style="margin-top:8px"><span>Tomorrow’s adjusted limit</span><b id="coachTomorrow">Rs. 0</b></div><div class="row small" style="margin-top:8px"><span>Current week allowance</span><b id="coachWeekly">Rs. 0</b></div><div class="notice" id="coachMonday" style="display:none"></div>
 <div class="notice" id="coachMessage">Your spending insights will appear here.</div>
 <div class="row small" style="margin-top:10px"><span>Days remaining</span><b id="coachDays">—</b></div>
 <div class="row small" style="margin-top:5px"><span>Budget used</span><b id="coachUsed">0%</b></div>
@@ -177,6 +177,18 @@ function dateOnly(v){return new Date(String(v)+'T12:00:00')}
 function mondayOf(d){const x=new Date(d);x.setHours(12,0,0,0);x.setDate(x.getDate()-((x.getDay()+6)%7));return x}
 function weekSpend(from,to,flexOnly=false){const a=localDateKey(from),b=localDateKey(to);return sum(cycleEntries().filter(e=>e.type==='expense'&&e.date>=a&&e.date<=b&&(!flexOnly||isFlexibleEntry(e))))}
 function rollingPlan(){const today=new Date();today.setHours(12,0,0,0);const end=cycleEnd();const remaining=Math.max(0,flexiblePool()-flexibleSpent());let cursor=mondayOf(today),segments=[];while(cursor<end){const segStart=new Date(Math.max(cursor.getTime(),today.getTime()));const segEnd=new Date(Math.min(new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+6,12).getTime(),end.getTime()-86400000));if(segEnd>=segStart)segments.push({start:segStart,end:segEnd,days:Math.round((segEnd-segStart)/86400000)+1});cursor=new Date(cursor.getFullYear(),cursor.getMonth(),cursor.getDate()+7,12)}const count=Math.max(1,segments.length);const perDay=remaining/segments.reduce((a,x)=>a+x.days,0);return {remaining,segments:segments.map(x=>({...x,allowance:perDay*x.days,daily:perDay})),perDay}}
+function dailyAllowancePlan(){
+ const start=cycleStart(),end=cycleEnd(),today=new Date();today.setHours(12,0,0,0);
+ const totalDays=Math.max(1,Math.round((end-start)/86400000));
+ const elapsed=Math.max(0,Math.min(totalDays-1,Math.round((today-start)/86400000)));
+ const base=flexiblePool()/totalDays;
+ const entries=cycleEntries().filter(e=>e.type==='expense'&&isFlexibleEntry(e));
+ const before=sum(entries.filter(e=>e.date<localDateKey(today)));
+ const through=sum(entries.filter(e=>e.date<=localDateKey(today)));
+ const todayLimit=Math.max(0,base*(elapsed+1)-before);
+ const tomorrowLimit=Math.max(0,base*(elapsed+1)-through+base);
+ return {base,todayLimit,tomorrowLimit,carryBefore:base*elapsed-before,carryAfter:base*(elapsed+1)-through,totalDays,elapsed};
+}
 function weeklyAdvice(){const plan=rollingPlan();if(!flexiblePool())return 'Protected monthly budgets use the available salary. Increase salary or reduce protected allocations to create a flexible weekly allowance.';const current=plan.segments[0];return `<b>Flexible pool remaining: ${fmt(plan.remaining)}</b><br>Current week (${localDateKey(current?.start||new Date())} – ${localDateKey(current?.end||new Date())}): <b>${fmt(current?.allowance||0)}</b><br>Daily guide: <b>${fmt(current?.daily||0)}</b><br><span class="small">Unused allowance rolls into the remaining weeks. Overspending reduces what is available for those weeks. Protected categories are excluded.</span>`}
 function mondayReport(){const now=new Date();if(now.getDay()!==1)return '';const prevMonday=new Date(now);prevMonday.setDate(now.getDate()-7);prevMonday.setHours(12,0,0,0);const prevSunday=new Date(now);prevSunday.setDate(now.getDate()-1);prevSunday.setHours(12,0,0,0);const a=localDateKey(prevMonday),b=localDateKey(prevSunday);const lines=s.entries.filter(e=>e.type==='expense'&&e.date>=a&&e.date<=b);const spent=sum(lines.filter(isFlexibleEntry));return `<b>Last week report · ${localDateKey(prevMonday)} to ${localDateKey(prevSunday)}</b><br>Actual flexible spending: <b>${fmt(spent)}</b><br>${lines.length} recorded transaction(s). ${lines.length?'Only saved expenses are counted.':'No expenses were recorded for last week.'}` }
 function render(){
@@ -292,12 +304,11 @@ $('fmReminderDate').value=localDateKey();$('fmObDate').value=localDateKey();
 // Smart Money Coach: all calculations run locally; no paid API or account needed.
 function updateMoneyCoach(){
  const now=new Date(),end=cycleEnd(),days=Math.max(1,Math.ceil((end-now)/86400000));
- const plan=rollingPlan(),current=plan.segments[0],remaining=leftOver(),used=available()>0?Math.min(100,Math.round(totalSpent()/available()*100)):0;
- $('coachDaily').textContent=fmt(plan.perDay);$('coachWeekly').textContent=fmt(current?.allowance||0);$('coachDays').textContent=days+' days';$('coachUsed').textContent=used+'%';
- let message=`Flexible weekly pool: ${fmt(flexiblePool())}. Protected monthly budgets: ${fmt(protectedTotal())}. Actual flexible spending: ${fmt(flexibleSpent())}.`;
+ const plan=rollingPlan(),current=plan.segments[0],daily=dailyAllowancePlan(),used=available()>0?Math.min(100,Math.round(totalSpent()/available()*100)):0;
+ $('coachDaily').textContent=fmt(daily.todayLimit);$('coachTomorrow').textContent=fmt(daily.tomorrowLimit);$('coachWeekly').textContent=fmt(current?.allowance||0);$('coachDays').textContent=days+' days';$('coachUsed').textContent=used+'%';
+ let message=`Flexible monthly pool: ${fmt(flexiblePool())}. Protected budgets: ${fmt(protectedTotal())}. Actual flexible spending: ${fmt(flexibleSpent())}. `;
  if(protectedTotal()>available())message='Protected monthly budgets exceed the salary available after committee. Reduce protected allocations.';
- else if(plan.remaining<=0)message='Your flexible weekly pool has been used. Pause optional spending until the next salary cycle.';
- else message+=' Any underspending rolls forward; overspending reduces the remaining weekly allowance.';
+ else message+='Daily limits adjust automatically: spending over today’s limit reduces tomorrow’s allowance; underspending carries forward.';
  $('coachMessage').textContent=message;
  const report=mondayReport();$('coachMonday').style.display=report?'block':'none';$('coachMonday').innerHTML=report;
 }
@@ -392,7 +403,7 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
  function buildQueue(){
   const today=fmDate(),day=new Date().getDay(),q=[],done=fmState.dailyDone[today]||'';
   const todayEntries=cycleEntries().filter(e=>e.type==='expense'&&e.date===today);
-  if(!done&&!todayEntries.length)q.push({id:'daily',title:'Record today’s spending',desc:'Add each purchase, or confirm that today was a no-spend day.',primary:'Open Quick Expense',secondary:'No spending today',run:()=>{close();go('dashboard');setTimeout(()=>$('quickAmount').scrollIntoView({behavior:'smooth',block:'center'}),150)},alt:()=>{fmState.dailyDone[today]='no-spend';saveFM()}});
+  if(!done&&!todayEntries.length)q.push({id:'daily',title:'Record today’s spending',desc:'Today’s adjusted limit is '+fmt(dailyAllowancePlan().todayLimit)+'. Add each purchase, or confirm that today was a no-spend day.',primary:'Open Quick Expense',secondary:'No spending today',run:()=>{close();go('dashboard');setTimeout(()=>$('quickAmount').scrollIntoView({behavior:'smooth',block:'center'}),150)},alt:()=>{fmState.dailyDone[today]='no-spend';saveFM()}});
   const cycleKey=fmDate(cycleStart());
   if(today===cycleKey&&!fmState.salaryReviews[cycleKey])q.push({id:'salary-review',title:'Review this month’s payments',desc:'Check committee, fees and bills, and confirm their due dates.',primary:'Mark reviewed',run:()=>{fmState.salaryReviews[cycleKey]=true;saveFM();showNextTask()}});
   if(day===1){
