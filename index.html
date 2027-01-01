@@ -337,6 +337,8 @@ document.addEventListener('click',e=>{
  const task=e.target.dataset.fmTask;
  if(task==='daily'){fmState.dailyDone[fmDate()]='recorded';saveFM()}
  if(task==='weekly'){const d=new Date();d.setDate(d.getDate()-7);fmState.weeklyReviewed[fmDate(d)]=true;saveFM()}
+ if(task&&task.startsWith('obligation-')){const id=task.slice(11),o=fmState.obligations.find(x=>String(x.id)===id);if(o&&confirm('Confirm payment of '+o.name+' · '+fmt(o.amount)+'? Only confirm after you have paid it.')){if(o.repeat==='monthly'){const d=new Date(o.date+'T12:00:00');d.setMonth(d.getMonth()+1);o.date=fmDate(d)}else o.done=true;saveFM()}}
+ if(task&&task.startsWith('reminder-')){const id=task.slice(9),r=fmState.reminders.find(x=>String(x.id)===id);if(r&&confirm('Mark reminder “'+r.text+'” as completed?')){r.done=true;saveFM()}}
  const oid=e.target.dataset.fmObligation;
  if(oid){const o=fmState.obligations.find(x=>String(x.id)===oid);if(o&&confirm('Confirm payment of '+o.name+' · '+fmt(o.amount)+'? Only confirm after you have paid it.')){if(o.repeat==='monthly'){const d=new Date(o.date+'T12:00:00');d.setMonth(d.getMonth()+1);o.date=fmDate(d)}else o.done=true;saveFM()}}
  if(task==='salary-review'){fmState.salaryReviews[fmDate(cycleStart())]=true;saveFM()}
