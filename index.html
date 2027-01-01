@@ -236,7 +236,7 @@ $('lockApp').onclick=lockNow;
 $('changePin').onclick=async()=>{const old=prompt('Enter your current 4-digit PIN');if(old===null)return;if(await hashPin(old)!==localStorage.getItem(PIN_HASH)){alert('Current PIN is incorrect.');return}const next=prompt('Enter your new 4-digit PIN');if(!/^[0-9]{4}$/.test(next||'')){alert('PIN must contain exactly 4 digits.');return}const again=prompt('Confirm your new 4-digit PIN');if(next!==again){alert('PINs do not match.');return}localStorage.setItem(PIN_HASH,await hashPin(next));alert('PIN changed successfully.')};
 document.querySelectorAll('[data-pin]').forEach(b=>b.addEventListener('click',()=>{const v=b.dataset.pin;if(v==='clear')pinEntry='';else if(v==='back')pinEntry=pinEntry.slice(0,-1);else if(pinEntry.length<4)pinEntry+=v;paintDots();$('pinError').textContent='';if(pinEntry.length===4)setTimeout(pinSubmit,120)}));
 setTimeout(()=>{$('introScreen').style.display='none';$('pinScreen').style.display='flex';$('pinTitle').textContent=localStorage.getItem(PIN_HASH)?'Welcome Back!':'Create Your PIN';$('pinSubtitle').textContent=localStorage.getItem(PIN_HASH)?'Enter your 4-digit PIN':'Choose a 4-digit PIN to secure your app';$('mainApp').classList.add('hidden-app')},1900);
-const today=localDateKey();$('weeklyDate').value=today;$('weekStart').value=today;$('monthlyDate').value=today;render();runDailyReminder();
+const today=localDateKey();$('weeklyDate').value=today;$('weekStart').value=today;$('monthlyDate').value=today;
 
 
 // Personal Finance Manager: local-only task centre and user-created reminders.
@@ -310,9 +310,123 @@ $('quickAdd').onclick=()=>{
  save();
 };
 $('quickAmount').addEventListener('keydown',e=>{if(e.key==='Enter')$('quickAdd').click()});
+// Run the first render only after Finance Manager state and functions are initialized.
+render();runDailyReminder();
 </script>
 <script>
 if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script>
+
+<style>
+#moneyCoachOverlay{position:fixed;inset:0;z-index:9999;background:rgba(2,8,20,.78);backdrop-filter:blur(10px);display:none;align-items:center;justify-content:center;padding:18px}
+#moneyCoachPanel{width:min(100%,510px);max-height:min(88vh,760px);overflow:auto;background:linear-gradient(150deg,#102746,#081426 72%);border:1px solid rgba(90,190,255,.42);border-radius:22px;box-shadow:0 24px 90px rgba(0,0,0,.55);padding:22px;color:#f2f7ff}
+#moneyCoachPanel .mc-kicker{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#72d3ff;font-weight:800}
+#moneyCoachPanel h2{font-size:23px;line-height:1.25;margin:10px 0}
+#moneyCoachPanel p{color:#b8c9df;line-height:1.6;font-size:14px}
+#moneyCoachPanel .mc-progress{height:5px;background:#1b3554;border-radius:20px;overflow:hidden;margin:14px 0}
+#moneyCoachPanel .mc-progress i{display:block;height:100%;background:linear-gradient(90deg,#32a9ff,#66e0d1);width:0;transition:width .25s}
+#moneyCoachPanel .mc-field{margin:12px 0}
+#moneyCoachPanel .mc-field label{display:block;font-size:12px;color:#a9c1dc;margin-bottom:6px}
+#moneyCoachPanel input,#moneyCoachPanel select{width:100%;box-sizing:border-box;border:1px solid #294967;background:#071426;color:#f4f8ff;padding:12px;border-radius:11px;font:inherit}
+#moneyCoachPanel .mc-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}
+#moneyCoachPanel button{border:0;border-radius:11px;padding:12px 15px;font-weight:750;cursor:pointer}
+#moneyCoachPanel .mc-primary{background:linear-gradient(100deg,#2c9cf0,#46c8d8);color:#061528;flex:1}
+#moneyCoachPanel .mc-secondary{background:#193451;color:#d9ebff}
+#moneyCoachPanel .mc-close{background:transparent;color:#9bb5d1;padding:8px}
+#moneyCoachPanel .mc-task{padding:13px;border:1px solid #294967;border-radius:13px;background:rgba(8,25,45,.72);margin-top:14px}
+#moneyCoachPanel .mc-count{font-size:12px;color:#8fb0d0}
+</style>
+<div id="moneyCoachOverlay" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+ <div id="moneyCoachPanel">
+  <div class="mc-kicker" id="mcKicker">CHEEKU · MONEY COACH</div>
+  <div class="mc-progress"><i id="mcProgress"></i></div>
+  <div id="mcBody"></div>
+  <div class="mc-actions" id="mcActions"></div>
+ </div>
+</div>
+<script>
+(()=>{
+ const $mc=id=>document.getElementById(id),COACH_KEY='cheeku_money_coach_v2';
+ let coachData={onboardingDone:false,lastPromptDate:''},onboardStep=0,activeQueue=[];
+ try{coachData={...coachData,...JSON.parse(localStorage.getItem(COACH_KEY)||'{}')}}catch(e){}
+ const persist=()=>localStorage.setItem(COACH_KEY,JSON.stringify(coachData));
+ const open=()=>{$mc('moneyCoachOverlay').style.display='flex'};
+ const close=()=>{$mc('moneyCoachOverlay').style.display='none'};
+ const escText=v=>String(v??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+ function showOnboarding(){
+  const steps=[
+   {k:'WELCOME',title:'Let’s set up your money system.',body:'I’ll walk you through the essentials one step at a time. Once setup is complete, I’ll give you a short action list whenever you open the app.'},
+   {k:'STEP 1 OF 3 · INCOME',title:'First, confirm your salary details.',body:'Tell me what comes in each month and when your salary arrives.',form:'income'},
+   {k:'STEP 2 OF 3 · PAYMENTS',title:'Now, let’s schedule your commitments.',body:'Add your committee, fees or a bill. You can add more after setup; each one gets its own due date.',form:'payment'},
+   {k:'STEP 3 OF 3 · ROUTINE',title:'Your daily money routine is ready.',body:'Whenever you spend, record it the same day. Each Monday, I’ll ask for one weekly review. If you dismiss that reminder, I won’t keep repeating it every day. Your payment reminders stay in the Action Centre.'}
+  ];
+  const s=steps[onboardStep];$mc('mcKicker').textContent=s.k;$mc('mcProgress').style.width=(onboardStep/3*100)+'%';
+  let html='<h2 id="mcTitle">'+s.title+'</h2><p>'+s.body+'</p>';
+  if(s.form==='income')html+='<div class="mc-field"><label>Monthly salary (Rs.)</label><input id="mcSalary" type="number" min="0" value="'+(+sState().salary||0)+'"></div><div class="mc-field"><label>Monthly committee (Rs.)</label><input id="mcCommittee" type="number" min="0" value="'+(+sState().committee||0)+'"></div><div class="mc-field"><label>Salary day of the month</label><input id="mcSalaryDay" type="number" min="1" max="28" value="'+(+sState().salaryDay||7)+'"></div>';
+  if(s.form==='payment')html+='<div class="mc-field"><label>Payment name</label><input id="mcPayName" placeholder="e.g. Committee / college fees"></div><div class="mc-field"><label>Amount (Rs.)</label><input id="mcPayAmount" type="number" min="0" placeholder="e.g. 10000"></div><div class="mc-field"><label>Due date</label><input id="mcPayDate" type="date" value="'+new Date().toISOString().slice(0,10)+'"></div><div class="mc-field"><label>Repeat</label><select id="mcPayRepeat"><option value="monthly">Every month</option><option value="once">One time</option></select></div>';
+  $mc('mcBody').innerHTML=html;
+  let buttons='';
+  if(onboardStep===0)buttons='<button class="mc-primary" id="mcNext">Start setup</button>';
+  else if(onboardStep===1)buttons='<button class="mc-primary" id="mcNext">Save & continue</button>';
+  else if(onboardStep===2)buttons='<button class="mc-primary" id="mcNext">Save payment & continue</button><button class="mc-secondary" id="mcSkip">I’ll add it later</button>';
+  else buttons='<button class="mc-primary" id="mcFinish">Finish setup</button>';
+  $mc('mcActions').innerHTML=buttons;
+  if($mc('mcNext'))$mc('mcNext').onclick=()=>{
+   if(onboardStep===1){
+    const salary=Math.max(0,+$mc('mcSalary').value||0),committee=Math.max(0,+$mc('mcCommittee').value||0),day=Math.min(28,Math.max(1,+$mc('mcSalaryDay').value||7));
+    sState().salary=salary;sState().committee=committee;sState().salaryDay=day;sState().committeeOn=committee>0;
+    $('salaryInput').value=salary;$('committeeInput').value=committee;$('salaryDay').value=day;$('committeeOn').checked=committee>0;
+    autoAdjust();save();
+   }
+   if(onboardStep===2){
+    const name=$mc('mcPayName').value.trim(),date=$mc('mcPayDate').value,amount=Math.max(0,+$mc('mcPayAmount').value||0);
+    if(name&&date){fmState.obligations.push({id:Date.now(),name,amount,date,repeat:$mc('mcPayRepeat').value,done:false});saveFM()}
+   }
+   onboardStep++;showOnboarding();
+  };
+  if($mc('mcSkip'))$mc('mcSkip').onclick=()=>{onboardStep++;showOnboarding()};
+  if($mc('mcFinish'))$mc('mcFinish').onclick=()=>{coachData.onboardingDone=true;persist();close();render();updateFinanceManager();showDailyCoach(true)};
+  open();
+ }
+ function sState(){return window.s}
+ function buildQueue(){
+  const today=fmDate(),day=new Date().getDay(),q=[],done=fmState.dailyDone[today]||'';
+  const todayEntries=cycleEntries().filter(e=>e.type==='expense'&&e.date===today);
+  if(!done&&!todayEntries.length)q.push({id:'daily',title:'Record today’s spending',desc:'Add each purchase, or confirm that today was a no-spend day.',primary:'Open Quick Expense',secondary:'No spending today',run:()=>{close();go('dashboard');setTimeout(()=>$('quickAmount').scrollIntoView({behavior:'smooth',block:'center'}),150)},alt:()=>{fmState.dailyDone[today]='no-spend';saveFM()}});
+  const cycleKey=fmDate(cycleStart());
+  if(today===cycleKey&&!fmState.salaryReviews[cycleKey])q.push({id:'salary-review',title:'Review this month’s payments',desc:'Check committee, fees and bills, and confirm their due dates.',primary:'Mark reviewed',run:()=>{fmState.salaryReviews[cycleKey]=true;saveFM();showNextTask()}});
+  if(day===1){
+   const start=new Date();start.setDate(start.getDate()-7);const key=fmDate(start);
+   if(!fmState.weeklyReviewed[key])q.push({id:'weekly',title:'Complete your weekly money review',desc:'Review last week’s entries once. This reminder is shown on Monday only, not repeated throughout the week.',primary:'Mark reviewed',run:()=>{fmState.weeklyReviewed[key]=true;saveFM();showNextTask()},secondary:'Open weekly entries',alt:()=>{close();go('weekly')}});
+  }
+  const limit=new Date();limit.setDate(limit.getDate()+3);const until=fmDate(limit);
+  fmState.obligations.filter(o=>!o.done&&o.date<=until).sort((a,b)=>a.date.localeCompare(b.date)).forEach(o=>q.push({id:'ob-'+o.id,title:o.name+' · '+fmt(o.amount),desc:(o.date<today?'Overdue · ':o.date===today?'Due today · ':'Due soon · ')+o.date,primary:'Mark paid',run:()=>{if(o.repeat==='monthly'){const d=new Date(o.date+'T12:00:00');d.setMonth(d.getMonth()+1);o.date=fmDate(d)}else o.done=true;saveFM();showNextTask()}}));
+  fmState.reminders.filter(r=>!r.done&&r.date<=today).forEach(r=>q.push({id:'rem-'+r.id,title:r.text,desc:(r.date<today?'Overdue · ':'Due today · ')+r.date,primary:'Complete reminder',run:()=>{r.done=true;saveFM();showNextTask()}}));
+  return q;
+ }
+ function showNextTask(){
+  activeQueue=buildQueue();$mc('mcKicker').textContent='YOUR ACTION PLAN · '+(activeQueue.length?activeQueue.length+' TASK(S)':'ALL CAUGHT UP');$mc('mcProgress').style.width=activeQueue.length?'35%':'100%';
+  if(!activeQueue.length){$mc('mcBody').innerHTML='<h2 id="mcTitle">You’re all caught up.</h2><p>No urgent money tasks are waiting. Keep recording expenses as they happen — small entries make the big picture accurate.</p>';$mc('mcActions').innerHTML='<button class="mc-primary" id="mcDone">Back to app</button>';$mc('mcDone').onclick=close;open();return}
+  const t=activeQueue[0];$mc('mcBody').innerHTML='<div class="mc-count">NEXT TASK · 1 OF '+activeQueue.length+'</div><h2 id="mcTitle">'+escText(t.title)+'</h2><p>'+escText(t.desc)+'</p><div class="mc-task"><div class="mc-count">MONEY COACH TIP</div><p style="margin-bottom:0">Do this now if you can. If you’re busy, choose “Later” and I’ll keep it in your Action Centre.</p></div>';
+  let buttons='<button class="mc-primary" id="mcPrimary">'+escText(t.primary)+'</button><button class="mc-secondary" id="mcLater">Later</button>';
+  if(t.secondary)buttons+='<button class="mc-secondary" id="mcSecondary">'+escText(t.secondary)+'</button>';
+  $mc('mcActions').innerHTML=buttons;
+  $mc('mcPrimary').onclick=t.run||(()=>{close()});
+  $mc('mcLater').onclick=close;
+  if($mc('mcSecondary'))$mc('mcSecondary').onclick=t.alt;
+  open();
+ }
+ function showDailyCoach(force=false){
+  const today=fmDate();
+  if(!force&&coachData.lastPromptDate===today)return;
+  coachData.lastPromptDate=today;persist();showNextTask();
+ }
+ window.startMoneyCoach=()=>{
+  if(!coachData.onboardingDone){onboardStep=0;showOnboarding();return}
+  showDailyCoach();
+ };
+})();
+</script>
+
 </body>
 </html>
