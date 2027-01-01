@@ -175,7 +175,9 @@ button,.btn{font:inherit;cursor:pointer}.btn{border:1px solid #63d7ff;border-rad
  <div class="card"><div class="metric-label">Net worth</div><div class="metric blue" id="lifeNetWorth">Rs. 0</div><div class="small" id="lifeNetWorthNote">Assets minus liabilities</div></div>
  <div class="card"><div class="metric-label">No-spend streak</div><div class="metric green" id="lifeStreak">0 days</div><div class="small">Based on recorded expenses</div></div>
 </div>
-<div class="card" style="margin-top:12px"><h3>Multiple wallets</h3><p class="small">Keep cash, bank and digital balances separate. Update balances manually.</p><div class="fields"><input id="lifeWalletName" placeholder="Wallet name e.g. Cash"><input id="lifeWalletBalance" type="number" placeholder="Balance (Rs.)"></div><button class="btn full" id="lifeAddWallet" style="margin-top:8px">＋ Add wallet</button><div id="lifeWalletList" class="small" style="margin-top:8px"></div></div>
+<div class="card" style="margin-top:12px"><div class="row"><h3>3 / 6 / 12-Month Simulator</h3><span class="chip">What-if only</span></div><p class="small">Estimate your future balance using current income and recent spending. This does not change your actual budget.</p><div class="fields"><input id="simIncome" type="number" min="0" placeholder="Monthly income"><input id="simFixed" type="number" min="0" placeholder="Fixed monthly costs"><input id="simSpend" type="number" min="0" placeholder="Other monthly spending"><input id="simSave" type="number" min="0" placeholder="Monthly savings goal"></div><button class="btn full" id="simRun" style="margin-top:8px">Calculate future outlook</button><div id="simResults" class="small" style="margin-top:10px">Enter assumptions to see projections.</div></div>
+<div class="card" style="margin-top:12px"><h3>Spending Intelligence</h3><p class="small">Find where your money is going, based on recorded expenses.</p><div id="spendInsights" class="small">Collecting spending patterns…</div></div>
+<div class="card" style="margin-top:12px"><div class="row"><h3>Manual Autopilot</h3><span class="chip">You approve actions</span></div><p class="small">The app can prepare reminders and suggested actions. It will never move money or mark a payment done without your confirmation.</p><div id="manualAutopilot" class="small"></div></div><div class="card" style="margin-top:12px"><h3>Multiple wallets</h3><p class="small">Keep cash, bank and digital balances separate. Update balances manually.</p><div class="fields"><input id="lifeWalletName" placeholder="Wallet name e.g. Cash"><input id="lifeWalletBalance" type="number" placeholder="Balance (Rs.)"></div><button class="btn full" id="lifeAddWallet" style="margin-top:8px">＋ Add wallet</button><div id="lifeWalletList" class="small" style="margin-top:8px"></div></div>
 <div class="card" style="margin-top:12px"><h3>Debt & borrowing tracker</h3><p class="small">Track money you owe and money others owe you.</p><div class="fields"><input id="lifeDebtPerson" placeholder="Person / reason"><select id="lifeDebtType"><option value="owe">I owe them</option><option value="owed">They owe me</option></select><input id="lifeDebtAmount" type="number" placeholder="Amount (Rs.)"><input id="lifeDebtDue" type="date"></div><button class="btn full" id="lifeAddDebt" style="margin-top:8px">＋ Add debt record</button><div id="lifeDebtList" class="small" style="margin-top:8px"></div></div>
 <div class="card" style="margin-top:12px"><h3>Assets & liabilities</h3><p class="small">Add assets and liabilities to calculate an approximate net worth. Wallet balances and outstanding debts are included in the estimate.</p><div class="fields"><input id="lifeItemName" placeholder="Item name"><select id="lifeItemType"><option value="asset">Asset</option><option value="liability">Liability</option></select><input id="lifeItemValue" type="number" placeholder="Value (Rs.)"></div><button class="btn full" id="lifeAddItem" style="margin-top:8px">＋ Add asset / liability</button><div id="lifeItemList" class="small" style="margin-top:8px"></div></div>
 <div class="card" style="margin-top:12px"><h3>Subscriptions & recurring costs</h3><div class="fields"><input id="lifeSubName" placeholder="e.g. Mobile package"><input id="lifeSubAmount" type="number" placeholder="Amount (Rs.)"><input id="lifeSubDate" type="date"></div><button class="btn full" id="lifeAddSub" style="margin-top:8px">＋ Add recurring cost</button><div id="lifeSubList" class="small" style="margin-top:8px"></div></div>
@@ -644,13 +646,41 @@ if('serviceWorker'in navigator&&location.protocol.startsWith('http'))addEventLis
   el('lifeReceiptList').innerHTML=d.receipts.length?d.receipts.map((x,i)=>row(x.note||x.name,x.date+' · '+Math.round(x.size/1024)+' KB',btn('receipt',i,'Delete'))).join(''):'No receipts saved.';
   el('serviceRecordList').innerHTML=d.serviceLogs.length?d.serviceLogs.map((x,i)=>row(x.name,cash(x.cost),btn('service',i,'Remove'))).join(''):'No maintenance records.';
   el('bikeDocList').innerHTML=d.documents.length?d.documents.map((x,i)=>row(x.name,'Expiry: '+x.date,btn('doc',i,'Remove'))).join(''):'No document reminders.';
-  renderCalendar();
+  renderCalendar();spendIntelligence();renderAutopilot();
+ }
+ function spendIntelligence(){
+  const expenses=s.entries.filter(e=>e.type==='expense'),groups={};expenses.forEach(e=>{const k=e.category||'Other';groups[k]=(groups[k]||0)+(+e.amount||0)});
+  const ranked=Object.entries(groups).sort((a,b)=>b[1]-a[1]),total=expenses.reduce((a,e)=>a+(+e.amount||0),0),top=ranked[0];
+  const recent=expenses.filter(e=>e.date>=localDateKey(new Date(Date.now()-30*86400000))).reduce((a,e)=>a+(+e.amount||0),0);
+  let html='<b>All-time recorded spending: '+cash(total)+'</b><br>Last 30 days: '+cash(recent)+'<br>';
+  if(top)html+='Largest category: <b>'+esc(top[0])+'</b> ('+cash(top[1])+')<br>';
+  html+=ranked.slice(0,5).map(([k,v])=>esc(k)+': '+cash(v)+' · '+(total?Math.round(v/total*100):0)+'%').join('<br>')||'No expense records yet.';
+  const duplicates=[];expenses.forEach(e=>{if(expenses.some(x=>x!==e&&x.date===e.date&&x.category===e.category&&+x.amount===+e.amount))duplicates.push(e)});
+  if(duplicates.length)html+='<br><br><b>Review:</b> '+duplicates.length+' possible duplicate entries found. Check before deleting anything.';
+  el('spendInsights').innerHTML=html;
+ }
+ function runSimulator(){
+  const income=Math.max(0,+el('simIncome').value||0),fixed=Math.max(0,+el('simFixed').value||0),spend=Math.max(0,+el('simSpend').value||0),goal=Math.max(0,+el('simSave').value||0),monthly=income-fixed-spend-goal;
+  el('simResults').innerHTML='<b>Estimated monthly balance change: '+cash(monthly)+'</b><br>'+[3,6,12].map(n=>n+' months: <b>'+cash(monthly*n)+'</b>').join('<br>')+(monthly<0?'<br><span style="color:#ff8195">Warning: assumptions show a monthly shortfall. Reduce spending or revise the goal.</span>': '<br>Projection assumes income and costs stay unchanged; actual results will vary.');
+ }
+ function renderAutopilot(){
+  const due=d.debts.filter(x=>x.status!=='settled'&&x.due&&x.due<=today()).length,subs=d.subs.filter(x=>x.next&&x.next<=today()).length,service=typeof serviceDue==='function'?serviceDue():null;
+  const tasks=[];
+  if(!s.entries.some(e=>e.type==='expense'&&e.date===today()))tasks.push('Check today’s expenses: add missing entries or confirm no spend.');
+  if(due)tasks.push('Review '+due+' debt repayment(s) due / overdue.');
+  if(subs)tasks.push('Review '+subs+' recurring cost(s) due. Mark paid only after payment.');
+  if(service&&service.due)tasks.push('Bike maintenance is due. Review service requirement.');
+  if(typeof cycleStart==='function'&&localDateKey(cycleStart())===today())tasks.push('Salary-cycle started: review committee, fees and planned allocations.');
+  el('manualAutopilot').innerHTML=tasks.length?tasks.map((t,i)=>'<div class="life-row"><span>'+esc(t)+'</span><button class="btn secondary" data-autoplan="'+i+'">Review</button></div>').join(''):'No urgent actions detected. Keep your records up to date.';
  }
  function renderCalendar(){
   const host=el('lifeCalendar');if(!host)return;const now=new Date(),y=now.getFullYear(),m=now.getMonth(),first=new Date(y,m,1).getDay(),count=new Date(y,m+1,0).getDate(),map={};
   s.entries.filter(e=>String(e.date||'').slice(0,7)===y+'-'+String(m+1).padStart(2,'0')).forEach(e=>{const day=+e.date.slice(8,10);map[day]=(map[day]||0)+(+e.amount||0)});
   let html='<b>'+now.toLocaleDateString('en-PK',{month:'long',year:'numeric'})+'</b><div class="life-calendar">';['S','M','T','W','T','F','S'].forEach(x=>html+='<span>'+x+'</span>');for(let i=0;i<first;i++)html+='<span></span>';for(let day=1;day<=count;day++)html+='<span class="'+(map[day]?'has':'')+'"><b>'+day+'</b>'+(map[day]?Math.round(map[day]/1000*10)/10+'k':'')+'</span>';host.innerHTML=html+'</div>';
  }
+ el('simIncome').value=s.salary||0;el('simFixed').value=(s.committeeOn?s.committee:0)||0;el('simSpend').value=Math.max(0,totalSpent());el('simSave').value=0;
+ el('simRun').onclick=runSimulator;
+ document.addEventListener('click',e=>{const b=e.target.closest('[data-autoplan]');if(b){alert('Review this item in the relevant section. No payment or transaction has been changed.')}}); 
  el('lifeAddWallet').onclick=()=>{const name=el('lifeWalletName').value.trim(),balance=+el('lifeWalletBalance').value;if(!name||!Number.isFinite(balance)){alert('Enter wallet name and balance.');return}add('wallets',{name,balance});el('lifeWalletName').value='';el('lifeWalletBalance').value=''};
  el('lifeAddDebt').onclick=()=>{const person=el('lifeDebtPerson').value.trim(),amount=+el('lifeDebtAmount').value;if(!person||amount<=0){alert('Enter a name and valid amount.');return}add('debts',{person,type:el('lifeDebtType').value,amount,due:el('lifeDebtDue').value,status:'open'});el('lifeDebtPerson').value='';el('lifeDebtAmount').value=''};
  el('lifeAddItem').onclick=()=>{const name=el('lifeItemName').value.trim(),value=+el('lifeItemValue').value;if(!name||value<0||!Number.isFinite(value)){alert('Enter item name and value.');return}add('items',{name,type:el('lifeItemType').value,value});el('lifeItemName').value='';el('lifeItemValue').value=''};
